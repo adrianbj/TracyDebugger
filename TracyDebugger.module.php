@@ -2403,7 +2403,10 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
             if($panel == 'adminer' && (!static::$allowedSuperuser || $this->wire('page')->process == 'ProcessTracyAdminer')) continue;
             if($panel == 'userSwitcher') {
                 if(isset($this->data['userSwitchSession'])) $userSwitchSession = $this->data['userSwitchSession'];
-                if(!static::$allowedSuperuser && (!$this->wire('session')->tracyUserSwitcherId || (isset($userSwitchSession[$this->wire('session')->tracyUserSwitcherId]) && $userSwitchSession[$this->wire('session')->tracyUserSwitcherId] <= time()))) continue;
+                // a non-superuser needs a live switcher session: one whose record exists and hasn't expired
+                // (the same condition allowedTracyUser() uses to grant a switched user development access)
+                $switcherId = $this->wire('session')->tracyUserSwitcherId;
+                if(!static::$allowedSuperuser && (!$switcherId || !isset($userSwitchSession[$switcherId]) || $userSwitchSession[$switcherId] <= time())) continue;
             }
             // ignore disabled panels for restricted users
             if(isset($restrictedDisabledLookup[$panel])) continue;
