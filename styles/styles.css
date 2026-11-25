@@ -10,6 +10,7 @@ tracy-div:not(a b), tracy-div:not(a b) * {
     margin: 0 10px 10px 0 !important;
     padding: 4px 15px 2px 6px !important;
     background: white !important;
+    color: black !important;
     font-size: 13px !important;
     cursor: pointer;
     box-sizing: border-box !important;
