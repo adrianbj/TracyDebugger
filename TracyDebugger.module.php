@@ -1666,6 +1666,12 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
                     #tracy-show-button {
                         '.($this->data['barPosition'] == 'bottom-left' ? 'left:0' : 'right:0').' !important;
                     }
+                    '.($this->data['barPosition'] == 'bottom-left' ? '' : '
+                    html.tracy-overlay-scrollbar #tracy-debug-bar,
+                    html.tracy-overlay-scrollbar #tracy-show-button {
+                        right: 16px !important;
+                    }
+                    ').'
                     #tracy-bs {
                         z-index: '.(int) $this->data['panelZindex'].' !important;
                     }

@@ -16,6 +16,23 @@ if(window.Tracy && Tracy.DebugPanel) {
     };
 }
 
+// Overlay scrollbars (hidden or thin until hovered, eg. macOS, or Chrome/Firefox overlay scrollbars) take no layout
+// width, so a bar pinned to the right edge ends up underneath the page's vertical scrollbar. Flag that case on <html>
+// so the bar's position CSS can keep it clear of the scrollbar.
+(function() {
+    var de = document.documentElement;
+    function update() {
+        var overflowY = getComputedStyle(de).overflowY;
+        var overlay = overflowY !== 'hidden' && overflowY !== 'clip' &&
+            de.scrollHeight > de.clientHeight && window.innerWidth - de.clientWidth <= 1;
+        de.classList.toggle('tracy-overlay-scrollbar', overlay);
+    }
+    update();
+    window.addEventListener('resize', update);
+    window.addEventListener('load', update);
+    if(window.ResizeObserver && document.body) new ResizeObserver(update).observe(document.body);
+})();
+
 // Panel markup can contain <style> elements without a nonce, and Tracy inserts it with innerHTML,
 // so a CSP without 'unsafe-inline' blocks them. Add the bar script's nonce to them before Tracy
 // inserts the markup: the initial panels, AJAX and redirect bars, and lazily loaded panels.
