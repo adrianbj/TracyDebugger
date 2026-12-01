@@ -2119,6 +2119,11 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
                     $tempBs->keysToHide = $activeBs->keysToHide;
                     $tempBs->collapsePaths = $activeBs->collapsePaths;
                     $tempBs->showEnvironment = $activeBs->showEnvironment;
+                    // Tracy 2.12.3+ hides the session cookie and cookie headers when this is set (DETECT mode can
+                    // log a production exception through this panel)
+                    if(property_exists($tempBs, 'productionMode')) {
+                        $tempBs->productionMode = $activeBs->productionMode;
+                    }
                     try {
                         $md = $tempBs->renderAgent($stashed);
                     } catch(\Throwable $e) {
