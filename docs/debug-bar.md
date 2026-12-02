@@ -652,6 +652,8 @@ Only available in the admin. Lets you switch the admin theme, and the active the
 - **Admin theme**: every installed admin theme module.
 - **Theme settings**: the choice settings from the active theme's own module settings (radios, selects and checkboxes), read from its settings form at runtime, so any admin theme's options appear without Tracy knowing about them. Eg. for AdminThemeUikit: the style theme (Konkat default or Core original), Konkat's light/dark default, toggles and main color, and the layout, input size and notifications style. Settings that only apply to another choice (eg. Konkat's options when Core original is selected) are hidden.
 
+![Theme Switcher panel](img/theme-switcher.png)
+
 The saved option in each list is marked with ●. An overridden setting is outlined in orange and has an undo arrow to put it back to the saved value, and the panel icon turns orange while anything is overridden. The "Reset" button clears all overrides.
 
 Overrides are only applied in memory: saving the Profile or user edit screens, or a theme's module settings, saves your real settings, and the theme's own module settings screen always shows its saved settings. Theme settings need ProcessWire 3.0.218 or later; on older versions only the admin theme can be switched.
