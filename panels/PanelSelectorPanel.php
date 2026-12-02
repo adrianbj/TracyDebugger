@@ -239,6 +239,7 @@ class PanelSelectorPanel extends BasePanel {
             if(in_array($name, TracyDebugger::$superUserOnlyPanels) && !TracyDebugger::$allowedSuperuser && !TracyDebugger::$validLocalUser && !TracyDebugger::$validSwitchedUser) continue;
             if($name == 'adminer' && !TracyDebugger::$allowedSuperuser) continue;
             if($this->wire('page')->template == 'admin' && in_array($name, TracyDebugger::$hideInAdmin)) continue;
+            if($this->wire('page')->template != 'admin' && in_array($name, TracyDebugger::$hideInFrontend)) continue;
 
             if($name == 'userSwitcher') {
                 if(TracyDebugger::getDataValue('userSwitchSession') != '') $userSwitchSession = TracyDebugger::getDataValue('userSwitchSession');

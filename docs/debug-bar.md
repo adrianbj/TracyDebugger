@@ -645,6 +645,21 @@ Displays the names, types, and values of all variables defined in the template f
 
 ***
 
+## ![Theme Switcher](icons/theme-switcher.svg ':no-zoom')Theme Switcher
+
+Only available in the admin. Lets you switch the admin theme, and the active theme's own settings, for the rest of your session without saving anything, so you can check how your module or site looks and behaves across themes, styles, colours and light/dark modes. Handy for module builders who need to support both the original Uikit style and Konkat, or third-party themes.
+
+- **Admin theme**: every installed admin theme module.
+- **Theme settings**: the choice settings from the active theme's own module settings (radios, selects and checkboxes), read from its settings form at runtime, so any admin theme's options appear without Tracy knowing about them. Eg. for AdminThemeUikit: the style theme (Konkat default or Core original), Konkat's light/dark default, toggles and main color, and the layout, input size and notifications style. Settings that only apply to another choice (eg. Konkat's options when Core original is selected) are hidden.
+
+The saved option in each list is marked with ●. An overridden setting is outlined in orange and has an undo arrow to put it back to the saved value, and the panel icon turns orange while anything is overridden. The "Reset" button clears all overrides.
+
+Overrides are only applied in memory: saving the Profile or user edit screens, or a theme's module settings, saves your real settings, and the theme's own module settings screen always shows its saved settings. Theme settings need ProcessWire 3.0.218 or later; on older versions only the admin theme can be switched.
+
+Some themes let each user choose light/dark mode from the theme's own user menu (eg. Konkat, which keeps the choice with the user, or Bridge, which keeps it in the browser). That choice wins over the theme's light/dark default that this panel overrides, so the default only shows for users who haven't made one. For a quick light/dark check, use the theme's own toggle. Bridge's light/dark setting isn't offered in the panel at all, because the toggle in its top navigation is the way to switch it.
+
+***
+
 ## ![TODO](icons/todo.svg ':no-zoom')Todo
 The ToDo Panel report the following comment types: 'todo', 'fixme', 'pending', 'xxx', 'hack', 'bug'. See the config settings for determining which folders and files will be scanned.
 

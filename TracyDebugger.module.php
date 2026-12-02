@@ -117,6 +117,7 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
     public static $tracyVersion;
     public static $panelGenerationTime = array();
     public static $hideInAdmin = array('validator', 'templateResources', 'templatePath');
+    public static $hideInFrontend = array('themeSwitcher');
     // phpInfo shows environment variables (often credentials) and the request's cookies, incl. the session cookie
     // eventInterceptor can make any hooked method return a chosen value (e.g. Page::editable), which would let
     // other users get past permission checks
@@ -221,6 +222,7 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
         'requestInfo' => 'Request Info',
         'requestLogger' => 'Request Logger',
         'terminal' => 'Terminal',
+        'themeSwitcher' => 'Theme Switcher',
         'templatePath' => 'Template Path',
         'templateResources' => 'Template Resources',
         'todo' => 'ToDo',
@@ -1240,6 +1242,14 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
             if(($key = array_search('panelSelector', static::$showPanels)) !== false) {
                 unset(static::$showPanels[$key]);
                 static::$showPanels[] = 'panelSelector';
+            }
+
+            // THEME SWITCHER
+            // session overrides of the admin theme, Uikit style and light/dark default: applied before
+            // ProcessWire::ready, which is when ProcessWire inits the admin theme
+            if(in_array('themeSwitcher', static::$showPanels)) {
+                require_once(__DIR__ . '/includes/ThemeSwitcher.php');
+                TracyThemeSwitcher::register();
             }
 
             // unhide and unlock all fields - superusers (and local / switched users) only, as its button is in the
@@ -2401,6 +2411,7 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
 
         // LOAD SPECIFIED PANELS
         $hideInAdminLookup = array_flip(static::$hideInAdmin);
+        $hideInFrontendLookup = array_flip(static::$hideInFrontend);
         $superUserOnlyLookup = array_flip(self::$superUserOnlyPanels);
         $restrictedDisabledLookup = !empty(static::$restrictedUserDisabledPanels)
             ? array_flip(static::$restrictedUserDisabledPanels)
@@ -2409,6 +2420,7 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
         foreach(static::$showPanels as $panel) {
             if(!array_key_exists($panel, static::$allPanels)) continue;
             if(static::$inAdmin && isset($hideInAdminLookup[$panel])) continue;
+            if(!static::$inAdmin && isset($hideInFrontendLookup[$panel])) continue;
             if(isset($superUserOnlyLookup[$panel]) && !static::$allowedSuperuser && !self::$validLocalUser && !self::$validSwitchedUser) continue;
             // special additional check for adminer
             if($panel == 'adminer' && (!static::$allowedSuperuser || $this->wire('page')->process == 'ProcessTracyAdminer')) continue;
@@ -5387,9 +5399,12 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
         $f->attr('name', 'frontendPanels');
         $f->label = __('Frontend panels', __FILE__);
         $f->description = __('Determines which panels are shown in the Debug Bar on the frontend. Sort to match order of panels in Debugger Bar.', __FILE__);
+        $f->notes = __('Note that '.implode(', ', static::$hideInFrontend).' are intentionally missing from this list because they have no use in the frontend.', __FILE__);
         $f->columnWidth = 50;
         foreach(static::$allPanels as $name => $label) {
-            $f->addOption($name, $label);
+            if(!in_array($name, static::$hideInFrontend)) {
+                $f->addOption($name, $label);
+            }
         }
         if($data['frontendPanels']) $f->attr('value', $data['frontendPanels']);
         $fieldset->add($f);
