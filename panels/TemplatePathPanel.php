@@ -149,7 +149,7 @@ class TemplatePathPanel extends BasePanel {
             <fieldset>
                 <legend>Temporarily use a template file with a suffix.<br />eg. '.$this->wire('page')->template->name.'-dev.php.<br /><br />Select an alternate from the list.<br />Create the file in your templates directory first.</legend><br />';
                 $out .= '
-                <select id="tracyTemplatePath">';
+                <select id="tracyTemplatePath" aria-label="Template file">';
                     $out .= $this->templateOptions . '
                 </select>' . $templateIcon . '<br /><br />
                 <input type="submit" id="tracyTemplatePathOnce" value="Once" />&nbsp;

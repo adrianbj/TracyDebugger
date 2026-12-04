@@ -65,7 +65,7 @@ class Panel implements IBarPanel
 	 */
 	public function getTab()
 	{
-		return ''
+		return TracyDebugger::accessibleTab(''
 				. '<span id="performance-panel" title="Performance Tracy Panel">'
 					. '<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
 							 width="16px" height="16px" viewBox="40.6 40.6 16 16" enable-background="new 40.6 40.6 16 16" xml:space="preserve">
@@ -77,7 +77,7 @@ class Panel implements IBarPanel
 							</g>
 						</svg>'
 				. '</span>'
-		;
+		, 'Performance');
 	}
 
 	/**

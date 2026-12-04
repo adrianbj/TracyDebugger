@@ -12,7 +12,8 @@ addFilterBox({
     },
     input: {
         attrs: {
-            placeholder: "Find file..."
+            placeholder: "Find file...",
+            "aria-label": "Find file"
         }
     },
     addTo: {

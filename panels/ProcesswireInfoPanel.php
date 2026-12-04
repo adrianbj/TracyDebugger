@@ -372,7 +372,7 @@ HTML;
                     Copy plain text
                 </button>
             </p>
-            <p><textarea id="versionsListTextarea" rows="6" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="font-size:12px; width:100% !important; resize:vertical; padding:3px !important">'.$textVersionsList.'</textarea></p>';
+            <p><textarea id="versionsListTextarea" aria-label="Versions list" rows="6" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="font-size:12px; width:100% !important; resize:vertical; padding:3px !important">'.$textVersionsList.'</textarea></p>';
 
         }
 
@@ -628,7 +628,7 @@ HTML;
             if(in_array('gotoId', $panelSections)) {
                 $out .= '
                 <form id="tracyIdLookupForm" style="border-top: 1px solid #CCCCCC; margin:10px 0 0 0 ; padding: 10px 0 0 0;">
-                    <input id="pageId" name="pageId" placeholder="Goto Page ID" type="text" autocomplete="off" />
+                    <input id="pageId" name="pageId" aria-label="Goto Page ID" placeholder="Goto Page ID" type="text" autocomplete="off" />
                     <a data-tracy-close="ProcesswireInfo" href="#" class="tracyLinkBtn" id="idGoToView" />View</a>
                     <a data-tracy-close="ProcesswireInfo" href="#" class="tracyLinkBtn" id="idGoToEdit" />Edit</a>
                     <a data-tracy-close="ProcesswireInfo" href="#" class="tracyLinkBtn" id="idGoToOpen" />Open</a>
@@ -640,7 +640,7 @@ HTML;
             if(in_array('processWireWebsiteSearch', $panelSections)) {
                 $out .= '
                 <form id="tracySearchPwForm" style="border-top: 1px solid #CCCCCC; margin:10px 0 0 0 ; padding: 10px 0 0 0;">
-                    <input id="pwquery" name="pwquery" placeholder="Search ProcessWire" type="text" style="width:205px !important" />
+                    <input id="pwquery" name="pwquery" aria-label="Search ProcessWire" placeholder="Search ProcessWire" type="text" style="width:205px !important" />
                     <input type="submit" name="pwsearch" value="Search" />
                     <div style="padding: 12px 0 0 0; font-size: 13px">
                         <label><input type="radio" name="section" value="API"> API</label>&nbsp;&nbsp;

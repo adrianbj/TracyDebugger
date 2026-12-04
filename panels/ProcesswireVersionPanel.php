@@ -67,7 +67,7 @@ class ProcesswireVersionPanel extends BasePanel {
                     $out .= '
                     <form method="post" action="'.htmlspecialchars(TracyDebugger::inputUrl(true), ENT_QUOTES, 'UTF-8').'">
                         <input type="hidden" name="'.htmlentities($this->wire('session')->CSRF->getTokenName()).'" value="'.htmlentities($this->wire('session')->CSRF->getTokenValue()).'" />
-                        <select name="tracyPwVersion">';
+                        <select name="tracyPwVersion" aria-label="ProcessWire version">';
                         foreach($this->versions as $version) {
                             $out .= '<option value="'.htmlentities($version).'"'.($version == $this->wire('config')->version ? ' selected="selected"' : '').'>'.htmlentities($version).'</option>';
                         }

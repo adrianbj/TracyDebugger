@@ -36,7 +36,7 @@ class TerminalPanel extends BasePanel {
 
         if($this->wire('modules')->isInstalled("ProcessTerminal")) {
             $out .= $this->openPanel('', 'padding: 0 !important') . '
-                <iframe src="'.$terminalUrl.'" style="width:100%; height:calc(100% - 5px); border: none; padding:0; margin:0;"></iframe>';
+                <iframe title="Terminal" src="'.$terminalUrl.'" style="width:100%; height:calc(100% - 5px); border: none; padding:0; margin:0;"></iframe>';
         }
         else {
             $out .= $this->openPanel() . '

@@ -63,7 +63,7 @@ form.addEventListener('submit', function(event) {
 <form id="tracy-add-link" action="{$this->wire('config')->urls->admin}module/edit" method="post">
     {$this->csrfInput()}
     <input type="hidden" name="name" value="TracyDebugger">
-    <input id="tracy-lp-input" name="link" type="text" placeholder="Add link...">
+    <input id="tracy-lp-input" name="link" type="text" aria-label="Add link" placeholder="Add link...">
     <button id="tracy-lp-btn-add" title="Add link">
         <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-circle-plus" width="32" height="32" viewBox="0 0 24 24" stroke-width="1.5" stroke="#000000" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <path stroke="none" d="M0 0h24v24H0z" fill="none"/>

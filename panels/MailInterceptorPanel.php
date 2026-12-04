@@ -57,7 +57,7 @@ class MailInterceptorPanel extends BasePanel {
                                     if($item['bodyHTML']) {
                                         $this->entries .= "
                                         <a href='#' rel='#html-body' style='font-size:12px !important; position: absolute; left:56px; top:3px;' class='tracy-toggle tracy-collapsed'>HTML</a>
-                                        <div id='html-body' class='tracy-section tracy-collapsed'><a href='#' class='tracy-mail-load-remote' data-srcdoc=\"".$this->e('<base target="_blank">' . $item['bodyHTML'])."\" style='font-size:12px !important; display:block; margin-bottom:4px'>Load remote images and styles</a><iframe sandbox=\"allow-popups allow-popups-to-escape-sandbox\" srcdoc=\"".$this->e('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: cid:; font-src data:; media-src data:"><base target="_blank">' . $item['bodyHTML'])."\" style='width:100%; min-width:500px; height:400px; border:0; background:#fff; resize:vertical'></iframe></div>
+                                        <div id='html-body' class='tracy-section tracy-collapsed'><a href='#' class='tracy-mail-load-remote' data-srcdoc=\"".$this->e('<base target="_blank">' . $item['bodyHTML'])."\" style='font-size:12px !important; display:block; margin-bottom:4px'>Load remote images and styles</a><iframe title=\"HTML email body\" sandbox=\"allow-popups allow-popups-to-escape-sandbox\" srcdoc=\"".$this->e('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: cid:; font-src data:; media-src data:"><base target="_blank">' . $item['bodyHTML'])."\" style='width:100%; min-width:500px; height:400px; border:0; background:#fff; resize:vertical'></iframe></div>
                                         <a href='#' rel='#source-body' style='font-size:12px !important; position: absolute; left:120px; top:3px;' class='tracy-toggle tracy-collapsed'>Source</a>
                                         <div id='source-body' class='tracy-section tracy-collapsed'><pre style='max-width: 800px; white-space: normal;'>".htmlentities($item['bodyHTML'])."</pre></div>";
                                     }
@@ -170,7 +170,7 @@ class MailInterceptorPanel extends BasePanel {
             <fieldset id="mailInterceptor">';
                 $out .= '
                 <p>
-                    <input type="text" style="width:250px !important; color:'.(TracyDebugger::tokenCookie('tracyTestEmail') ? '#009900' : '#000000').'" id="tracyTestEmail" name="tracyTestEmail" placeholder="Test Email Address" value="'.$this->e(TracyDebugger::tokenCookie('tracyTestEmail')).'">
+                    <input type="text" style="width:250px !important; color:'.(TracyDebugger::tokenCookie('tracyTestEmail') ? '#009900' : '#000000').'" id="tracyTestEmail" name="tracyTestEmail" aria-label="Test email address" placeholder="Test Email Address" value="'.$this->e(TracyDebugger::tokenCookie('tracyTestEmail')).'">
                 </p>
                 <input id="setEmailButton" type="submit" value="Set Email" />&nbsp;
                 <input id="removeEmailButton" type="submit" value="Remove Email" />&nbsp;

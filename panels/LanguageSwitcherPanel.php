@@ -41,7 +41,7 @@ class LanguageSwitcherPanel extends BasePanel {
             $out .= '
             <form name="languageSwitcherPanel" action="'.htmlspecialchars(TracyDebugger::inputUrl(true), ENT_QUOTES, 'UTF-8').'" method="post">
                 '.$this->csrfInput().'
-                <select id="tracyLanguageSwitcher" name="tracyLanguageSwitcher" size="5" style="width:100% !important; height:150px !important">';
+                <select id="tracyLanguageSwitcher" name="tracyLanguageSwitcher" aria-label="Language" size="5" style="width:100% !important; height:150px !important">';
                     foreach($this->wire('pages')->find('template=language, include=all, sort=name') as $lang) {
                         if($this->wire('session')->tracyLanguageSwitcher && $this->wire('session')->tracyLanguageSwitcher === $lang->id) {
                             $highlight = '; background:'.TracyDebugger::COLOR_WARN.'; color: #FFFFFF;';

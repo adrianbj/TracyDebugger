@@ -44,11 +44,7 @@ class DumpsPanel extends BasePanel {
             </svg>
         ';
 
-        return '
-        <span title="Dumps">
-            ' . $this->icon . (TracyDebugger::getDataValue('showPanelLabels') ? 'Dumps' : '') . ' ' . ($this->dumpCount > 0 ? '<span id="'.(TracyDebugger::isAdditionalBar() == 'ajax' ? 'ajaxDumpCount' : 'dumpCount').'">' . $this->dumpCount . '</span>' : '') . '
-        </span>
-        ';
+        return $this->buildTab('Dumps', null, ' ' . ($this->dumpCount > 0 ? '<span id="'.(TracyDebugger::isAdditionalBar() == 'ajax' ? 'ajaxDumpCount' : 'dumpCount').'">' . $this->dumpCount . '</span>' : ''));
     }
 
 

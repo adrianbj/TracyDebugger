@@ -137,7 +137,7 @@ class ThemeSwitcherPanel extends BasePanel {
         $style = 'width:100% !important; max-width:24em; min-width:0';
         if($isOverridden) $style .= '; outline:2px solid ' . TracyDebugger::COLOR_WARN;
         $out = '<tr>' . $this->labelCell($label) . '<td><div style="display:flex; align-items:center; gap:6px">';
-        $out .= '<select name="' . $this->e($name) . '" style="' . $style . '">';
+        $out .= '<select name="' . $this->e($name) . '" aria-label="' . $this->e($label) . '" style="' . $style . '">';
         foreach($options as $value => $optionLabel) {
             $value = (string) $value;
             $out .= '<option value="' . $this->e($value) . '"' . ($value === (string) $currentValue ? ' selected' : '')

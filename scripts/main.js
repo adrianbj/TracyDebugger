@@ -268,6 +268,16 @@ function tracyClosePanel(panel) {
     localStorage.setItem("remove-tracy-debug-panel-ProcessWire-" + panel + "Panel", 1);
 }
 
+// Clickable spans/icons in the bar and panels are marked role="button" tabindex="0"; give them the keys a real
+// button has, so Enter or Space fires their click handlers.
+document.addEventListener('keydown', function(e) {
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    var el = e.target;
+    if(!el || !el.matches || !el.matches('#tracy-debug [role="button"]:not(a):not(button)')) return;
+    e.preventDefault();
+    el.click();
+});
+
 // Delegated listeners for data-attribute-driven actions (replaces inline handlers)
 document.addEventListener('click', function(e) {
     var el = e.target.closest('[data-tracy-resize]');
@@ -696,7 +706,8 @@ function setupTracyPanelFilterBoxDisplays (fbx) {
 	        },
 	        attrs: {
 	            class: "tracy-filterbox-clear",
-	            "data-tracy-filterbox-clear": "1"
+	            "data-tracy-filterbox-clear": "1",
+	            "aria-hidden": "true"
 	        },
 	        text: function () {
 	            return fbx.getFilter() ? "&times;" : "";

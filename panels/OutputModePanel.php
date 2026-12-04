@@ -45,13 +45,9 @@ class OutputModePanel extends BasePanel {
         </svg>
         ';
 
-        $label = TracyDebugger::getDataValue('showPanelLabels') ? ucfirst($this->outputMode) : '';
+        $this->icon = $this->{$this->outputMode.'Icon'};
 
-        return '
-        <span title="Output Mode: '.ucfirst($this->outputMode).'">
-            ' . $this->{$this->outputMode.'Icon'} . $label . '
-        </span>
-        ';
+        return $this->buildTab('Output Mode: '.ucfirst($this->outputMode), ucfirst($this->outputMode));
     }
 
 

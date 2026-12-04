@@ -648,7 +648,7 @@ class TD extends TracyDebugger {
             }
             $tabs = '<ul class="tracyDumpTabs">';
             $tabDivs = '<div style="clear:both; position:relative;">';
-            $expandCollapseAll = is_string($var) || is_null($var) ? '' : '<span class="tracyDumpsToggler tracyDumpsExpander" data-dumps-toggle="expand" title="Expand Level">+</span> <span class="tracyDumpsToggler tracyDumpsCollapser" data-dumps-toggle="collapse" title="Collapse All">–</span>';
+            $expandCollapseAll = is_string($var) || is_null($var) ? '' : '<span class="tracyDumpsToggler tracyDumpsExpander" data-dumps-toggle="expand" title="Expand Level" role="button" tabindex="0" aria-label="Expand Level">+</span> <span class="tracyDumpsToggler tracyDumpsCollapser" data-dumps-toggle="collapse" title="Collapse All" role="button" tabindex="0" aria-label="Collapse All">–</span>';
             $numTabs = 0;
             foreach(TracyDebugger::getDataValue('dumpPanelTabs') as $i => $panel) {
                 if($panel == 'debugInfo') {

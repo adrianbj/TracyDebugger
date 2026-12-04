@@ -12,7 +12,8 @@ addFilterBox({
     },
     input: {
         attrs: {
-            placeholder: "Find..."
+            placeholder: "Find...",
+            "aria-label": "Find in PHP Info"
         }
     },
     addTo: {

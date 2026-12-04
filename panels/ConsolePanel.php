@@ -220,7 +220,7 @@ HTML;
 
         $out .= '
         <h1>' . $this->icon . ' Console
-            <span id="tracyConsoleKeyboardShortcuts" title="Keyboard Shortcuts (toggle on/off)" style="display: inline-block; margin-left: 10px; cursor: pointer">⌘</span>
+            <span id="tracyConsoleKeyboardShortcuts" title="Keyboard Shortcuts (toggle on/off)" role="button" tabindex="0" aria-label="Keyboard Shortcuts (toggle on/off)" style="display: inline-block; margin-left: 10px; cursor: pointer">⌘</span>
             <span id="tracyConsoleStatus" style="padding-left: 50px"></span>
         </h1>
         <span class="tracy-icons"><span class="resizeIcons"><a href="#" title="Maximize / Restore" data-tracy-resize="ConsolePanel">⛶</a></span></span>
@@ -287,7 +287,7 @@ HTML;
                             </select>
                         </span>
                         <input id="runInjectButton" title="&bull; Run (CTRL/CMD + Enter)&#10;&bull; Clear & Run (ALT/OPT + Enter)&#10;&bull; Reload from Disk, Clear & Run&#10;(CTRL/CMD + ALT/OPT + Enter)" type="submit" value="' . (!$this->tracyIncludeCode || $this->tracyIncludeCode['when'] === 'off' ? 'Run' : 'Inject') . '" />
-                        <span id="snippetPaneToggle" title="Toggle snippets pane" style="font-family: FontAwesome !important; position:absolute; top: 0; right: '.($this->wire('input')->cookie->tracySnippetsPaneCollapsed ? '0' : '-290').'px; font-weight: bold; cursor: pointer">'.($this->wire('input')->cookie->tracySnippetsPaneCollapsed ? '&#xf053;' : '&#xf054;').'</span>
+                        <span id="snippetPaneToggle" title="Toggle snippets pane" role="button" tabindex="0" aria-label="Toggle snippets pane" style="font-family: FontAwesome !important; position:absolute; top: 0; right: '.($this->wire('input')->cookie->tracySnippetsPaneCollapsed ? '0' : '-290').'px; font-weight: bold; cursor: pointer">'.($this->wire('input')->cookie->tracySnippetsPaneCollapsed ? '&#xf053;' : '&#xf054;').'</span>
                     </div>
 
                     <div id="tracyConsoleContainer" data-max-execution-time="' . (int) ini_get('max_execution_time') . '" data-poll-url="' . $this->wire('config')->urls->assets . 'TracyDebugger/console_runs/" class="split" style="height: 100%; min-height: '.$codeLineHeight.'px">
@@ -322,7 +322,7 @@ HTML;
                         Sort: <a id="tracySortAlpha" href="#">alphabetical</a>&nbsp;|&nbsp;<a id="tracySortChrono" href="#">chronological</a>
                     </div>
                     <div style="position: relative; width:100% !important;">
-                        <input type="text" id="tracySnippetName" placeholder="Enter filename (eg. myscript.php)" />
+                        <input type="text" id="tracySnippetName" aria-label="Snippet filename" placeholder="Enter filename (eg. myscript.php)" />
                         <input id="saveSnippet" type="submit" style="font-family: FontAwesome !important" class="disabledButton" value="&#xf0c7;" title="Save snippet" />
                     </div>
                     <div id="tracySnippets"></div>

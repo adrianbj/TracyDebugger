@@ -79,7 +79,7 @@ class UserSwitcherPanel extends BasePanel {
 
             if(TracyDebugger::$allowedSuperuser || $remainingSessionLength > 0) {
                 $out .= '
-                    <select id="userSwitcher" name="userSwitcher" size="5" style="width:100% !important; min-height:105px !important">';
+                    <select id="userSwitcher" name="userSwitcher" aria-label="User" size="5" style="width:100% !important; min-height:105px !important">';
                         if(!$this->wire('user')->isLoggedin()) $out .= '<option value="guest" style="padding: 2px; background:'.TracyDebugger::COLOR_WARN.'; color: #FFFFFF;" selected="selected">guest</option>';
 
                         $selectableUserIds = TracyDebugger::getSwitcherSelectableUsers();

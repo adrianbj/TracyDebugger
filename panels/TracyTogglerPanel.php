@@ -28,8 +28,8 @@ class TracyTogglerPanel extends BasePanel {
                 }
                 document.getElementById("tracyTogglerSpan").addEventListener("click", function() { disableTracy(); });
             </script>
-            <span id="tracyTogglerSpan" style="cursor: pointer;" title="Disable Tracy">
-                ' . $this->icon . (TracyDebugger::getDataValue('showPanelLabels') ? '&nbsp;Disable Tracy' : '') . '
+            <span id="tracyTogglerSpan" style="cursor: pointer;" title="Disable Tracy" role="button" tabindex="0">
+                ' . TracyDebugger::accessibleTab($this->icon . (TracyDebugger::getDataValue('showPanelLabels') ? '&nbsp;Disable Tracy' : ''), 'Disable Tracy') . '
             </span>
         ';
 

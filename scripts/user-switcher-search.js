@@ -15,7 +15,8 @@ addFilterBox({
     },
     input: {
         attrs: {
-            placeholder: "Find user..."
+            placeholder: "Find user...",
+            "aria-label": "Find user"
         }
     },
     addTo: {

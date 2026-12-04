@@ -15,9 +15,10 @@ abstract class BasePanel extends WireData implements IBarPanel {
      */
     protected function buildTab($title, $label = null, $badge = '') {
         if($label === null) $label = $title;
-        return '<span title="' . $title . '">' . $this->icon
+        // trim the icon: whitespace after </svg> would add to the &nbsp; and double the icon/label gap
+        return TracyDebugger::accessibleTab('<span title="' . $title . '">' . trim($this->icon)
             . (TracyDebugger::getDataValue('showPanelLabels') ? '&nbsp;' . $label : '')
-            . $badge . '</span>';
+            . $badge . '</span>', $title);
     }
 
     /**

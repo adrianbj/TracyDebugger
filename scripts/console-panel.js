@@ -1649,6 +1649,9 @@ Object.assign(tracyConsole, {
                 deleteSpan.classList.add('consoleSnippetIcon', 'consoleSnippetDelete');
                 deleteSpan.style.fontFamily = 'FontAwesome';
                 deleteSpan.title = 'Delete snippet';
+                deleteSpan.setAttribute('role', 'button');
+                deleteSpan.setAttribute('tabindex', '0');
+                deleteSpan.setAttribute('aria-label', 'Delete snippet ' + obj.name);
                 deleteSpan.dataset.snippetName = obj.name;
                 deleteSpan.textContent = '\uf1f8';
                 li.appendChild(deleteSpan);
@@ -1658,6 +1661,8 @@ Object.assign(tracyConsole, {
                 nameSpan.classList.add('consoleSnippetLoad');
                 nameSpan.style.cssText = 'color: #125EAE; cursor: pointer; width:225px; word-break: break-all;';
                 nameSpan.dataset.snippetName = obj.name;
+                nameSpan.setAttribute('role', 'button');
+                nameSpan.setAttribute('tabindex', '0');
                 nameSpan.textContent = obj.name;
                 li.appendChild(nameSpan);
 

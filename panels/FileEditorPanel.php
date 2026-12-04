@@ -525,7 +525,7 @@ HTML;
         </svg>
         ';
 
-        $out .= '<h1>'.$this->icon.' File Editor <span id="tracyFileEditorKeyboardShortcuts" title="Keyboard Shortcuts" style="display: inline-block; margin-left: 5px; cursor: pointer">' . $keyboardShortcutIcon . '</span> <span id="panelTitleFilePath" style="font-size:14px">'.($this->tracyFileEditorFilePath ? htmlspecialchars($this->tracyFileEditorFilePath, ENT_QUOTES, 'UTF-8') : 'no selected file').'</span><span id="panelTitleDirty" style="display:none; line-height:0; margin-left:8px; vertical-align:middle; position:relative; top:-2px; color:'.TracyDebugger::COLOR_ALERT.'">•</span></h1><span class="tracy-icons"><span class="resizeIcons"><a href="#" title="Maximize / Restore" data-tracy-resize="FileEditorPanel">⛶</a></span></span>
+        $out .= '<h1>'.$this->icon.' File Editor <span id="tracyFileEditorKeyboardShortcuts" title="Keyboard Shortcuts" role="button" tabindex="0" aria-label="Keyboard Shortcuts" style="display: inline-block; margin-left: 5px; cursor: pointer">' . $keyboardShortcutIcon . '</span> <span id="panelTitleFilePath" style="font-size:14px">'.($this->tracyFileEditorFilePath ? htmlspecialchars($this->tracyFileEditorFilePath, ENT_QUOTES, 'UTF-8') : 'no selected file').'</span><span id="panelTitleDirty" style="display:none; line-height:0; margin-left:8px; vertical-align:middle; position:relative; top:-2px; color:'.TracyDebugger::COLOR_ALERT.'">•</span></h1><span class="tracy-icons"><span class="resizeIcons"><a href="#" title="Maximize / Restore" data-tracy-resize="FileEditorPanel">⛶</a></span></span>
         <div class="tracy-inner">
             <div id="tracyFileEditorContainer" style="height: 100%;">
 

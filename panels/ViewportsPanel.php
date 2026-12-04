@@ -60,7 +60,7 @@ class ViewportsPanel extends BasePanel {
             );
             foreach($sizes as $size) {
                 $size = explode('x', $size);
-                $out .= '<div style="margin-bottom: 10px"><div style="width:'.$size[0].'px" class="tracy-section-heading">'.$size[0].' x '.$size[1].'</div><iframe src="'.$pageUrl.'" style="width: '.$size[0].'px; height: '.$size[1].'px; border: 1px solid #afafaf;"></iframe></div>';
+                $out .= '<div style="margin-bottom: 10px"><div style="width:'.$size[0].'px" class="tracy-section-heading">'.$size[0].' x '.$size[1].'</div><iframe title="'.$size[0].' x '.$size[1].' viewport" src="'.$pageUrl.'" style="width: '.$size[0].'px; height: '.$size[1].'px; border: 1px solid #afafaf;"></iframe></div>';
             }
 
         $out .= '

@@ -210,7 +210,7 @@ HTML;
                 $out .= '
                     <tr>
                         <td>'.str_replace('()', '', $name).'</td>
-                        <td>'.TracyDebugger::createEditorLink(TracyDebugger::removeCompilerFromPath($filename), $info['lineNumber'], $info['lineNumber']).'</td>
+                        <td>'.(!empty($info['lineNumber']) ? TracyDebugger::createEditorLink(TracyDebugger::removeCompilerFromPath($filename), $info['lineNumber'], $info['lineNumber']) : '').'</td>
                         <td class="tracy-force-no-wrap">' . (isset($info['comment']) ? $info['comment'] : '') . '</td>';
                     if(TracyDebugger::getDataValue('apiExplorerShowDescription') && isset($info['description'])) {
                         $out .= '

@@ -48,7 +48,7 @@ class RequestLoggerPanel extends BasePanel {
         </svg>
         ';
 
-        return "<span title='{$this->label}'>{$this->icon}</span>" . (TracyDebugger::getDataValue('showPanelLabels') ? $this->label : '') . (count($this->requestData) > 0 ? ' ' . count($this->requestData) : '');
+        return $this->buildTab($this->label, null, count($this->requestData) > 0 ? ' ' . count($this->requestData) : '');
     }
 
     /**

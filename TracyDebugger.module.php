@@ -1861,10 +1861,15 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
                         var debugBar = document.getElementById("tracy-debug-bar");
                         var barul = debugBar.getElementsByTagName("ul")[0];
                         var toggleli = document.createElement("li");
-                        toggleli.appendChild(document.createTextNode("⇲"));
+                        var hideButton = document.createElement("span");
+                        hideButton.appendChild(document.createTextNode("⇲"));
+                        hideButton.setAttribute("role", "button");
+                        hideButton.setAttribute("tabindex", "0");
+                        hideButton.setAttribute("aria-label", "Hide Tracy");
+                        toggleli.appendChild(hideButton);
                         toggleli.setAttribute("id", "hide-button");
                         toggleli.setAttribute("title", "Hide Tracy");
-                        toggleli.addEventListener("click", function() {
+                        hideButton.addEventListener("click", function() {
                             document.body.classList.remove("has-tracy-debugbar");
                             document.getElementById("tracy-debug").style.display = "none";
                             document.getElementById("tracy-show-button").style.display = "block";
@@ -4334,6 +4339,27 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
             return preg_replace('/\.(css|js)$/', '.' . filemtime($path) . '.$1', $url);
         }
         return $url . '?v=' . static::getModuleInfo()['version'];
+    }
+
+    /**
+     * Give a debug bar tab an accessible name.
+     *
+     * Tracy wraps each tab in an <a>, so an icon-only tab (panel labels off) is an empty link to
+     * screen readers and checkers like WAVE: the title tooltip sits on an inner span, which doesn't
+     * name the link. This hides the tab's SVGs from assistive tech and, when labels are off (or the
+     * tab has no visible text), adds the name as visually hidden text inside the link.
+     *
+     * @param string $tab The tab HTML
+     * @param string $name The tab's name (plain text)
+     * @return string
+     */
+    public static function accessibleTab($tab, $name) {
+        $tab = preg_replace('/<svg\b(?![^>]*\baria-hidden=)/i', '<svg aria-hidden="true" focusable="false"', $tab);
+        $text = html_entity_decode(strip_tags(preg_replace('#<(script|style)\b.*?</\1>#is', '', $tab)), ENT_QUOTES, 'UTF-8');
+        if(!static::getDataValue('showPanelLabels') || trim($text, " \t\n\r\0\x0B\u{00A0}") === '') {
+            $tab = '<span class="tracy-visually-hidden">' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8', false) . '</span>' . $tab;
+        }
+        return $tab;
     }
 
     public static function getDataValue($property) {
