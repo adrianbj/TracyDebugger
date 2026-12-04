@@ -2443,16 +2443,3 @@ https://github.com/ajaxorg/ace/issues/2872
 .adminer_EditFieldLink svg {
     display:block;
 }
-
-/* accessible name for icon-only debug bar tabs and links (TracyDebugger::accessibleTab) */
-#tracy-debug .tracy-visually-hidden {
-    position: absolute !important;
-    width: 1px !important;
-    height: 1px !important;
-    padding: 0 !important;
-    margin: -1px !important;
-    overflow: hidden !important;
-    clip: rect(0, 0, 0, 0) !important;
-    white-space: nowrap !important;
-    border: 0 !important;
-}
