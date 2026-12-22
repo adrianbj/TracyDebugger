@@ -17,9 +17,10 @@ function adminneo_instance() {
     $tracyConfig = \ProcessWire\wire('modules')->getModuleConfigData('TracyDebugger');
 
     $plugins = [
+        // before ExternalLoginPlugin, so its init() runs first
+        new \AdminNeo\ProcessWirePlugin(),
         new \AdminNeo\ExternalLoginPlugin(true),
         new \AdminNeo\FrameSupportPlugin(["self"]),
-        new \AdminNeo\ProcessWirePlugin(),
         new \AdminNeo\JsonDumpPlugin,
         new \AdminNeo\JsonPreviewPlugin(
             $tracyConfig['adminerJsonMaxLevel'],

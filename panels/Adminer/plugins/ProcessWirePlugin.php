@@ -38,6 +38,24 @@ class ProcessWirePlugin extends Plugin {
 
     }
 
+    /**
+     * Log in without storing the database password in the session.
+     *
+     * Runs before ExternalLoginPlugin::init(), which would save the password there: in plain text, or as raw
+     * AES bytes, which SessionHandlerDB's text column can't hold. PHP then can't decode the session, destroys it
+     * and the user is logged out of ProcessWire. AdminNeo only needs to find something in the session: the real
+     * credentials come from the config, through ExternalLoginPlugin::getCredentials().
+     */
+    public function init() {
+        if(!isset($_GET['username'])) {
+            $serverKey = key($this->config->getServerPairs(Drivers::getList()));
+            $server = $this->config->getServer($serverKey);
+            redirect(auth_url($server->getDriver(), $serverKey, $server->getUsername(), $server->getDatabase()));
+        }
+        set_session('pwds', 'not-stored');
+        return null;
+    }
+
     public function printToHead() {
     ?>
         <style>
@@ -179,7 +197,7 @@ class ProcessWirePlugin extends Plugin {
         </div>
 
 
-        <script<?= \TracyDebugger::getNonceAttr() ?>>
+        <script<?= nonce() ?>>
             window.HttpAdminUrl = '<?=wire('config')->urls->httpAdmin?>';
 
             document.addEventListener("DOMContentLoaded", function () {

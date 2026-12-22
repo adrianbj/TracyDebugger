@@ -39,31 +39,9 @@ class ProcessTracyAdminerRenderer extends Process implements Module {
             }
         }
 
-        /* AdminNeo keeps the database password in the session (ExternalLoginPlugin's automatic login saves
-           it there), encrypted only if the browser has its "neo_key" cookie, which AdminNeo itself only
-           sets on its login page: a page the automatic login never shows. So set the cookie here, and drop
-           a password that an earlier request saved unencrypted, which makes the plugin save it again. */
-        if(empty($_COOKIE['neo_key']) || !is_string($_COOKIE['neo_key'])) {
-            $neoKey = bin2hex(random_bytes(16));
-            $_COOKIE['neo_key'] = $neoKey;
-            $cookiePath = $this->wire('config')->urls->admin;
-            $secure = (bool) $this->wire('config')->https;
-            if(PHP_VERSION_ID >= 70300) {
-                setcookie('neo_key', $neoKey, array('expires' => 0, 'path' => $cookiePath, 'secure' => $secure, 'httponly' => true, 'samesite' => 'Lax'));
-            }
-            else {
-                setcookie('neo_key', $neoKey, 0, $cookiePath, '', $secure, true);
-            }
-        }
-        if(isset($_SESSION['pwds']) && is_array($_SESSION['pwds'])) {
-            foreach($_SESSION['pwds'] as $driver => $servers) {
-                foreach((array) $servers as $server => $users) {
-                    foreach((array) $users as $username => $password) {
-                        if(!is_array($password)) unset($_SESSION['pwds'][$driver][$server][$username]);
-                    }
-                }
-            }
-        }
+        /* AdminNeo normally keeps the database password in the session. ProcessWirePlugin::init() puts a marker
+           there instead, so drop any password saved by an earlier version. */
+        unset($_SESSION['pwds']);
 
         /* AdminNeo turns on zlib.output_compression partway through the response —
            page_header() in adminneo.php does it right before emitting the document.
