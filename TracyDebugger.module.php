@@ -3678,7 +3678,8 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
 
     /**
      * Does $key look like it holds a credential: does it contain pass, pwd, secret, token, cookie, session,
-     * authorization, apikey / api_key or signature, is it auth, pw, key or sig, or is it in the "Keys to hide"
+     * authorization, apikey / api_key, signature or origin-verify / origin_verify (the X-Origin-Verify header
+     * that proves a request came through the CDN), is it auth, pw, key or sig, or is it in the "Keys to hide"
      * setting?
      *
      * @param string|int $key
@@ -3690,7 +3691,7 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
         $lowerKey = strtolower((string) $key);
         return in_array($lowerKey, $keysToHide, true)
             || in_array($lowerKey, array('auth', 'pw', 'key', 'sig'), true)
-            || (bool) preg_match('/pass|pwd|secret|token|cookie|session|authorization|api[-_]?key|signature/', $lowerKey);
+            || (bool) preg_match('/pass|pwd|secret|token|cookie|session|authorization|api[-_]?key|signature|origin[-_]verify/', $lowerKey);
     }
 
     /**
