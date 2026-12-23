@@ -43,6 +43,19 @@ class ProcessTracyAdminerRenderer extends Process implements Module {
            there instead, so drop any password saved by an earlier version. */
         unset($_SESSION['pwds']);
 
+        /* AdminNeo closes the session early and reopens it when it needs to save something, which for an SQL
+           command (its history) is after part of the page has been sent. ProcessWire's session cache limiter
+           ("nocache") makes PHP send headers whenever a session starts, so that late session_start() fails and
+           empties $_SESSION. The form on the page then gets a CSRF token that's never valid, and the next command
+           is refused. AdminNeo turns the limiter off for a session it starts itself, so do the same here. PHP
+           only allows that while the session is closed. The cache headers from ProcessWire's own session start
+           are still sent. */
+        if(!isset($_GET['file']) && session_status() === PHP_SESSION_ACTIVE && !headers_sent()) {
+            session_write_close();
+            session_cache_limiter('');
+            session_start();
+        }
+
         /* AdminNeo turns on zlib.output_compression partway through the response —
            page_header() in adminneo.php does it right before emitting the document.
            PHP then sends Content-Encoding: gzip and compresses only what follows,
