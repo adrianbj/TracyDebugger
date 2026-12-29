@@ -451,6 +451,8 @@
                 s = document.createElement("style");
                 s.type = "text/css";
                 s.id = styleId;
+                // a CSP without 'unsafe-inline' blocks the element unless it has the nonce when it's inserted
+                if (window.tracyJSLoader && tracyJSLoader.nonce) s.setAttribute("nonce", tracyJSLoader.nonce);
                 s.appendChild(document.createTextNode(hlStyle));
                 (window.Tracy && Tracy.Debug && Tracy.Debug.shadow || document.querySelector("head")).appendChild(s);
             }
