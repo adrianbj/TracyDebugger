@@ -62,8 +62,8 @@ class LanguageSwitcherPanel extends BasePanel {
             </form>
 
             <script' . TracyDebugger::getNonceAttr() . '>
-                var selectElement = document.querySelector("#tracyLanguageSwitcher");
-                var langElement = document.querySelector("#lang_'.$this->wire('user')->language->id.'");
+                var selectElement = tracyDoc.querySelector("#tracyLanguageSwitcher");
+                var langElement = tracyDoc.querySelector("#lang_'.$this->wire('user')->language->id.'");
                 if(selectElement && langElement) selectElement.scrollTop = langElement.offsetTop - selectElement.offsetTop;
                 if(selectElement) selectElement.addEventListener("change", function() { this.form.submit(); });
             </script>';

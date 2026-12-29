@@ -42,16 +42,16 @@ class LinksPanel extends BasePanel {
     #tracy-link-items { line-height:1.5; }
 </style>
 <script{$nonceAttr}>
-var form = document.getElementById('tracy-add-link');
-document.getElementById('tracy-lp-btn-current').addEventListener('click', function(event) {
+var form = tracyDoc.getElementById('tracy-add-link');
+tracyDoc.getElementById('tracy-lp-btn-current').addEventListener('click', function(event) {
     var link = window.location.href
     var title = document.title;
     if(title.length) link += ' | ' + title;
-    document.getElementById('tracy-lp-input').value = link;
+    tracyDoc.getElementById('tracy-lp-input').value = link;
     form.submit();
 });
 form.addEventListener('submit', function(event) {
-    var link_input = document.getElementById('tracy-lp-input');
+    var link_input = tracyDoc.getElementById('tracy-lp-input');
     if(!link_input.value) {
         event.preventDefault();
         alert('Please add a link URL before submitting.');

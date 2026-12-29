@@ -11,6 +11,7 @@ if(!tracyJSLoader) {
                     if(!loaded) {
                         tracyJSLoader.versionAceModules(src);
                         tracyJSLoader.nonceAceStyles();
+                        tracyJSLoader.shadowAce();
                         callback();
                     }
                     loaded = true;
@@ -37,6 +38,46 @@ if(!tracyJSLoader) {
                 return el;
             };
             ace.tracyNonceStyles = true;
+        },
+        // Tracy 2.13+ has the panels in a shadow root. Ace adds most of its CSS to the page's <head>, which doesn't
+        // reach in there, and its popups to <body>, where they don't get the CSS of the panels' editors
+        shadowAce: function() {
+            var layer = window.Tracy && Tracy.Debug && Tracy.Debug.shadow && Tracy.Debug.layer;
+            if(typeof ace === "undefined" || !layer || ace.tracyShadow) return;
+            var dom = ace.require("ace/lib/dom");
+            // Ace holds its CSS back until the first editor is created; this adds it to <head> now
+            dom.useStrictCSP(false);
+            document.querySelectorAll("style").forEach(function(style) {
+                if(style.textContent.indexOf("sourceURL=ace/css/") !== -1) Tracy.Debug.shadow.appendChild(style.cloneNode(true));
+            });
+            var importCssString = dom.importCssString;
+            dom.importCssString = function(css, id, target) {
+                importCssString.apply(this, arguments);
+                if(!target) importCssString.call(this, css, id, layer);
+            };
+            // the command palette, "go to line" prompt, and settings menu, which take the focus when they open
+            new MutationObserver(function(mutations) {
+                mutations.forEach(function(mutation) {
+                    mutation.addedNodes.forEach(function(node) {
+                        if(node.nodeType !== 1 || !node.querySelector(":scope > .ace_prompt_container, :scope > #ace_settingsmenu, :scope > #kbshortcutmenu")) return;
+                        var focused = node.contains(document.activeElement) ? document.activeElement : null;
+                        layer.appendChild(node);
+                        if(focused) focused.focus();
+                    });
+                });
+            }).observe(document.body, {childList: true});
+            ace.tracyShadow = true;
+        },
+        shadowAcePopups: function() {
+            var autocomplete = ace.tracyShadow && ace.require("ace/autocomplete");
+            if(!autocomplete || autocomplete.Autocomplete.tracyShadow) return;
+            var forEditor = autocomplete.Autocomplete.for;
+            autocomplete.Autocomplete.for = function(editor) {
+                var completer = forEditor.apply(this, arguments);
+                if(Tracy.Debug.layer.contains(editor.container)) completer.parentNode = Tracy.Debug.layer;
+                return completer;
+            };
+            autocomplete.Autocomplete.tracyShadow = true;
         }
     };
 }

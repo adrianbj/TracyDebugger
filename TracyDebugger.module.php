@@ -437,7 +437,7 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
 
         // load Tracy files and our helper files
         if(version_compare(PHP_VERSION, '8.2.0', '>=')) {
-            self::$tracyVersion = '2.12.x';
+            self::$tracyVersion = '2.13.x';
         }
         elseif(version_compare(PHP_VERSION, '8.0.0', '>=')) {
             self::$tracyVersion = '2.10.x';
@@ -1664,8 +1664,10 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
                 // bluescreen the admin template never renders, so we'd lose our icons. duplicate loads are harmless.
                 // gated on who could open the File Editor (as for its JS above), not on $showPanels.
                 if(static::$allowedSuperuser || self::$validLocalUser || self::$validSwitchedUser || !empty($this->data['customPWInfoPanelLinks'])) {
-                    $barJs .= '(function(){var l = document.createElement("link"); l.id = "fontAwesomeStyles"; l.rel = "stylesheet"; l.href = ' . json_encode($this->wire('config')->urls->root . 'wire/templates-admin/styles/font-awesome/css/font-awesome.min.css') . '; document.head.appendChild(l);})();' . "\n";
+                    $barJs .= '(function(){var l = document.createElement("link"); l.id = "fontAwesomeStyles"; l.rel = "stylesheet"; l.href = ' . json_encode($this->wire('config')->urls->root . 'wire/templates-admin/styles/font-awesome/css/font-awesome.min.css') . '; document.head.appendChild(l); window.tracyDebuggerOnBar(function() { if(Tracy.Debug.shadow) Tracy.Debug.shadow.appendChild(l.cloneNode()); });})();' . "\n";
                 }
+
+                $barJs .= $this->pageStylesJs();
 
                 $barJs .= static::barStylesJs('
                 <style>
@@ -1677,6 +1679,7 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
                         '.($this->data['barPosition'] == 'bottom-left' ? 'left:0' : 'right:0').' !important;
                     }
                     '.($this->data['barPosition'] == 'bottom-left' ? '' : '
+                    :host(.tracy-overlay-scrollbar) #tracy-debug-bar,
                     html.tracy-overlay-scrollbar #tracy-debug-bar,
                     html.tracy-overlay-scrollbar #tracy-show-button {
                         right: 16px !important;
@@ -1709,7 +1712,7 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
                             $adminerModuleId = $this->wire('modules')->getModuleID("ProcessTracyAdminer");
                             $adminerUrl = $this->wire('pages')->get("process=$adminerModuleId")->url;
 
-                            $event->return = str_replace("</body>", "<script" . static::getNonceAttr() . ">window.HttpRootUrl = '".$this->wire('config')->urls->httpRoot."'; window.AdminerUrl = '".$adminerUrl."'; window.AdminerRendererUrl = '".$adminerRendererUrl."'; window.AdminerAuthQuery = '".(static::adminerAllowed() ? static::getAdminerAuthQuery() : '')."'; window.TracyMaxAjaxRows = ".$this->data['maxAjaxRows']."; window.TracyPanelZIndex = " . ($this->data['panelZindex'] + 1) . "; window.TracyColorWarn = '" . TracyDebugger::COLOR_WARN . "'; document.addEventListener('click', function(e) { var el = e.target; while(el && el.tagName !== 'A') el = el.parentNode; if(el && el.href && /^(adminer|tracy|tracyexception):\/\//.test(el.href)) e.preventDefault(); }, true);</script></body>", $event->return);
+                            $event->return = str_replace("</body>", "<script" . static::getNonceAttr() . ">window.tracyDoc = window.tracyDoc || document; window.HttpRootUrl = '".$this->wire('config')->urls->httpRoot."'; window.AdminerUrl = '".$adminerUrl."'; window.AdminerRendererUrl = '".$adminerRendererUrl."'; window.AdminerAuthQuery = '".(static::adminerAllowed() ? static::getAdminerAuthQuery() : '')."'; window.TracyMaxAjaxRows = ".$this->data['maxAjaxRows']."; window.TracyPanelZIndex = " . ($this->data['panelZindex'] + 1) . "; window.TracyColorWarn = '" . TracyDebugger::COLOR_WARN . "'; document.addEventListener('click', function(e) { var el = (e.composedPath && e.composedPath()[0]) || e.target; while(el && el.tagName !== 'A') el = el.parentNode; if(el && el.href && /^(adminer|tracy|tracyexception):\/\//.test(el.href)) e.preventDefault(); }, true);</script></body>", $event->return);
 
                             $tracyWarnings = Debugger::getBar()->getPanel('Tracy:warnings') ? Debugger::getBar()->getPanel('Tracy:warnings') : Debugger::getBar()->getPanel('Tracy:errors');
                             if(!is_array($tracyWarnings->data) || count($tracyWarnings->data) === 0) {
@@ -1717,19 +1720,19 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
                                     $hideBar = '
                                         <script' . static::getNonceAttr() . '>
                                             function hideDebugBar() {
-                                                if(!document.getElementById("tracy-debug-bar")) {
+                                                if(!tracyDoc.getElementById("tracy-debug-bar")) {
                                                     window.requestAnimationFrame(hideDebugBar);
                                                 } else {
-                                                    document.getElementById("tracy-debug").style.display = "none";
+                                                    tracyDoc.getElementById("tracy-debug").style.display = "none";
                                                 }
                                             }
                                             hideDebugBar();
 
                                             function showShowButton() {
-                                                if(!document.getElementById("tracy-show-button")) {
+                                                if(!tracyDoc.getElementById("tracy-show-button")) {
                                                     window.requestAnimationFrame(showShowButton);
                                                 } else {
-                                                    document.getElementById("tracy-show-button").style.display = "block";
+                                                    tracyDoc.getElementById("tracy-show-button").style.display = "block";
                                                 }
                                             }
                                             showShowButton();
@@ -1745,7 +1748,7 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
                             <script' . static::getNonceAttr() . '>
                                 var tracyRecolorTries = 0;
                                 function tracyRecolorDeprecationTabs() {
-                                    var debugEl = document.getElementById("tracy-debug");
+                                    var debugEl = tracyDoc.getElementById("tracy-debug");
                                     if(!debugEl) {
                                         if(tracyRecolorTries++ < 600) window.requestAnimationFrame(tracyRecolorDeprecationTabs);
                                         return;
@@ -1757,12 +1760,12 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
                                         if(!link) return null;
                                         var rel = link.getAttribute("rel");
                                         if(!rel) return null;
-                                        var panel = document.getElementById(rel);
+                                        var panel = tracyDoc.getElementById(rel);
                                         if(!panel) return null;
                                         return (panel.dataset && panel.dataset.tracyContent) || panel.tracyContent || panel.innerHTML || "";
                                     }
                                     function process() {
-                                        var tabs = document.querySelectorAll(".tracy-WarningsTab, .tracy-ErrorTab");
+                                        var tabs = tracyDoc.querySelectorAll(".tracy-WarningsTab, .tracy-ErrorTab");
                                         Array.prototype.forEach.call(tabs, function(tab) {
                                             if(tab.getAttribute("data-td-recolored")) return;
                                             var content = panelContent(tab);
@@ -1807,10 +1810,10 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
                                 $isLocalWarnIcon = '
                                 <script' . static::getNonceAttr() . '>
                                     function addLocalAlert() {
-                                        if(!document.getElementById("tracy-debug-bar")) {
+                                        if(!tracyDoc.getElementById("tracy-debug-bar")) {
                                             window.requestAnimationFrame(addLocalAlert);
                                         } else {
-                                            var debugBar = document.getElementById("tracy-debug-bar");
+                                            var debugBar = tracyDoc.getElementById("tracy-debug-bar");
                                             var barul = debugBar.getElementsByTagName("ul")[0];
                                             var forcelocalli = document.createElement("li");
                                             const warningIcon = document.createElement("img");
@@ -1840,8 +1843,8 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
 
                 $barJs .= '
                     function unhideBar() {
-                        document.getElementById("tracy-debug").style.display = "block";
-                        document.getElementById("tracy-show-button").style.display = "none";
+                        tracyDoc.getElementById("tracy-debug").style.display = "block";
+                        tracyDoc.getElementById("tracy-show-button").style.display = "none";
                         window.Tracy.Debug.bar.restorePosition();
                         document.body.classList.add("has-tracy-debugbar");
                         document.cookie = "tracyHidden=; expires=Thu, 01 Jan 1970 00:00:01 GMT; path=/";
@@ -1858,7 +1861,7 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
                     });
 
                     window.tracyDebuggerOnBar(function() {
-                        var debugBar = document.getElementById("tracy-debug-bar");
+                        var debugBar = tracyDoc.getElementById("tracy-debug-bar");
                         var barul = debugBar.getElementsByTagName("ul")[0];
                         var toggleli = document.createElement("li");
                         var hideButton = document.createElement("span");
@@ -1871,8 +1874,8 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
                         toggleli.setAttribute("title", "Hide Tracy");
                         hideButton.addEventListener("click", function() {
                             document.body.classList.remove("has-tracy-debugbar");
-                            document.getElementById("tracy-debug").style.display = "none";
-                            document.getElementById("tracy-show-button").style.display = "block";
+                            tracyDoc.getElementById("tracy-debug").style.display = "none";
+                            tracyDoc.getElementById("tracy-show-button").style.display = "block";
                             document.cookie = "tracyHidden=1; path=/";
                             document.cookie = "tracyShow=; expires=Thu, 01 Jan 1970 00:00:01 GMT; path=/";
                         });
@@ -1881,7 +1884,7 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
                     });
 
                     window.tracyDebuggerOnBar(function() {
-                        var tracyLogo = document.getElementById("tracy-debug-logo");
+                        var tracyLogo = tracyDoc.getElementById("tracy-debug-logo");
                         tracyLogo.setAttribute("title", tracyLogo.getAttribute("title") + "\n\nTracy Debugger for PW '.$this->getModuleInfo()['version'].'\nClick to scroll to page top\nDouble-click to visit module settings");
                         tracyLogo.addEventListener("click", function() {
                             window.scrollTo(0,0);
@@ -1893,7 +1896,7 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
 
                     document.addEventListener("keydown", function(e) {
                         if((e.keyCode==27||e.charCode==27)) {
-                            var panels = document.getElementsByClassName("tracy-panel");
+                            var panels = tracyDoc.getElementsByClassName("tracy-panel");
                             if(panels.length > 0) {
                                 for (var i = 0; i < panels.length; i++) {
                                     window.Tracy.Debug.panels[panels[i].id].toPeek();
@@ -1935,7 +1938,7 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
 
                 $barJs .= '
                     window.tracyDebuggerOnBar(function() {
-                        if(!document.getElementById("tracy-debug-panel-ProcessWire-DumpsRecorderPanel")) {
+                        if(!tracyDoc.getElementById("tracy-debug-panel-ProcessWire-DumpsRecorderPanel")) {
                         localStorage.removeItem("tracy-debug-panel-ProcessWire-DumpsRecorderPanel");
                         }
                     });
@@ -2083,7 +2086,7 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
             }
             if(static::$useOnlineEditor && static::$onlineEditor == 'tracy') {
                 Debugger::getBlueScreen()->addPanel(function (): ?string {
-                    return '<script' . TracyDebugger::getNonceAttr() . '>document.addEventListener("click", function(e) { var el = e.target; while(el && el.tagName !== "A") el = el.parentNode; if(el && el.href && el.href.indexOf("tracy://") !== -1) { e.preventDefault(); e.stopImmediatePropagation(); if(typeof tracyFileEditorLoader !== "undefined") { var q = el.href.split("?")[1]; var f = tracyFileEditorLoader.getFileLineVars(q, "f"); var l = tracyFileEditorLoader.getFileLineVars(q, "l"); tracyFileEditorLoader.loadFileEditor(f, l); tracyFileEditorLoader.addRecentlyOpenedFile(f); } } }, true);</script>';
+                    return '<script' . TracyDebugger::getNonceAttr() . '>document.addEventListener("click", function(e) { var el = (e.composedPath && e.composedPath()[0]) || e.target; while(el && el.tagName !== "A") el = el.parentNode; if(el && el.href && el.href.indexOf("tracy://") !== -1) { e.preventDefault(); e.stopImmediatePropagation(); if(typeof tracyFileEditorLoader !== "undefined") { var q = el.href.split("?")[1]; var f = tracyFileEditorLoader.getFileLineVars(q, "f"); var l = tracyFileEditorLoader.getFileLineVars(q, "l"); tracyFileEditorLoader.loadFileEditor(f, l); tracyFileEditorLoader.addRecentlyOpenedFile(f); } } }, true);</script>';
                 });
             }
 
@@ -2149,7 +2152,7 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
                     $jsonMd = str_replace('</', '<\\/', \Tracy\Helpers::jsonEncode($md, true));
                     $escapedMd = htmlspecialchars($md, ENT_QUOTES, 'UTF-8');
 
-                    $script = '(function(){if(window.__tracyMdCopyHandlerInstalled)return;window.__tracyMdCopyHandlerInstalled=true;document.addEventListener("click",function(e){var btn=e.target.closest&&e.target.closest("[data-tracy-md-copy]");if(!btn)return;e.preventDefault();e.stopPropagation();var src=btn.parentElement&&btn.parentElement.querySelector("[data-tracy-md-source]");if(!src)return;var md;try{md=JSON.parse(src.textContent);}catch(err){console.error("tracy md-copy: JSON parse failed",err);return;}var origChildren=[];for(var i=0;i<btn.childNodes.length;i++)origChildren.push(btn.childNodes[i]);var done=function(ok){while(btn.firstChild)btn.removeChild(btn.firstChild);var svgNS="http://www.w3.org/2000/svg";var icon=document.createElementNS(svgNS,"svg");icon.setAttribute("width","14");icon.setAttribute("height","14");icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("fill","none");icon.setAttribute("stroke",ok?"#4CAF50":"#CD1818");icon.setAttribute("stroke-width","3");icon.setAttribute("stroke-linecap","round");icon.setAttribute("stroke-linejoin","round");var p=document.createElementNS(svgNS,"path");p.setAttribute("d",ok?"M5 13 L10 18 L19 6":"M6 6 L18 18 M6 18 L18 6");icon.appendChild(p);btn.appendChild(icon);setTimeout(function(){while(btn.firstChild)btn.removeChild(btn.firstChild);for(var j=0;j<origChildren.length;j++)btn.appendChild(origChildren[j]);},1200);};if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){navigator.clipboard.writeText(md).then(function(){done(true);},function(err){console.error("tracy md-copy: clipboard write rejected",err);done(false);});}else{var ta=document.createElement("textarea");ta.value=md;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();try{done(document.execCommand("copy"));}catch(err){console.error("tracy md-copy: execCommand failed",err);done(false);}document.body.removeChild(ta);}},true);})();';
+                    $script = '(function(){if(window.__tracyMdCopyHandlerInstalled)return;window.__tracyMdCopyHandlerInstalled=true;document.addEventListener("click",function(e){var target=(e.composedPath&&e.composedPath()[0])||e.target;var btn=target.closest&&target.closest("[data-tracy-md-copy]");if(!btn)return;e.preventDefault();e.stopPropagation();var src=btn.parentElement&&btn.parentElement.querySelector("[data-tracy-md-source]");if(!src)return;var md;try{md=JSON.parse(src.textContent);}catch(err){console.error("tracy md-copy: JSON parse failed",err);return;}var origChildren=[];for(var i=0;i<btn.childNodes.length;i++)origChildren.push(btn.childNodes[i]);var done=function(ok){while(btn.firstChild)btn.removeChild(btn.firstChild);var svgNS="http://www.w3.org/2000/svg";var icon=document.createElementNS(svgNS,"svg");icon.setAttribute("width","14");icon.setAttribute("height","14");icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("fill","none");icon.setAttribute("stroke",ok?"#4CAF50":"#CD1818");icon.setAttribute("stroke-width","3");icon.setAttribute("stroke-linecap","round");icon.setAttribute("stroke-linejoin","round");var p=document.createElementNS(svgNS,"path");p.setAttribute("d",ok?"M5 13 L10 18 L19 6":"M6 6 L18 18 M6 18 L18 6");icon.appendChild(p);btn.appendChild(icon);setTimeout(function(){while(btn.firstChild)btn.removeChild(btn.firstChild);for(var j=0;j<origChildren.length;j++)btn.appendChild(origChildren[j]);},1200);};if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){navigator.clipboard.writeText(md).then(function(){done(true);},function(err){console.error("tracy md-copy: clipboard write rejected",err);done(false);});}else{var ta=document.createElement("textarea");ta.value=md;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();try{done(document.execCommand("copy"));}catch(err){console.error("tracy md-copy: execCommand failed",err);done(false);}document.body.removeChild(ta);}},true);})();';
 
                     $copyIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>';
                     $panelHtml = '<div class="tracy-md-copy-wrap" style="margin: 0 0 8px 0;">'
@@ -3250,7 +3253,7 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
     public static function getNonceAttr(): string {
         static $nonceAttr;
         if($nonceAttr === null) {
-            // Tracy 2.10 exposes getNonceAttr() only; 2.7/2.9/2.12 expose getNonce().
+            // Tracy 2.10 exposes getNonceAttr() only; 2.7/2.9/2.13 expose getNonce().
             if(method_exists('\Tracy\Helpers', 'getNonceAttr')) {
                 $nonceAttr = \Tracy\Helpers::getNonceAttr();
             } elseif(method_exists('\Tracy\Helpers', 'getNonce')) {
@@ -3265,14 +3268,29 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
 
     /**
      * JS for the bar bundle that adds the CSS of these <style> blocks to the page head in a
-     * <style> with the bar script's nonce, so a CSP without 'unsafe-inline' doesn't block them.
+     * <style> with the bar script's nonce, so a CSP without 'unsafe-inline' doesn't block them. Tracy 2.13+ has
+     * the bar in a shadow root that the page's CSS doesn't reach, so they're added to Tracy's own CSS as well.
      *
      */
     private static function barStylesJs($html): string {
         preg_match_all('#<style[^>]*>(.*?)</style>#s', (string) $html, $matches);
         $css = trim(implode("\n", $matches[1]));
         if($css === '') return '';
-        return '(function(){var s = document.createElement("style"), n = document.currentScript && (document.currentScript.nonce || document.currentScript.getAttribute("nonce")); s.className = "tracy-debug"; if(n) s.setAttribute("nonce", n); s.textContent = ' . json_encode($css) . '; document.head.appendChild(s);})();' . "\n";
+        return '(function(){var s = document.createElement("style"), n = document.currentScript && (document.currentScript.nonce || document.currentScript.getAttribute("nonce")); s.className = "tracy-debug"; if(n) s.setAttribute("nonce", n); s.textContent = ' . json_encode($css) . '; document.head.appendChild(s); if(window.Tracy && Tracy.adoptStyleSheets) { Tracy.css.shared += s.textContent; if(Tracy.styleSheets && Tracy.styleSheets.shared) Tracy.styleSheets.shared.replaceSync(Tracy.css.shared); }})();' . "\n";
+    }
+
+    /**
+     * JS for the bar bundle that adds the parts of styles.css between "page styles" markers to the page. They're for
+     * what TracyDebugger puts in the page itself (eg. d() dumps, the button that shows a hidden bar). Before Tracy 2.13
+     * all of styles.css is in the page already.
+     *
+     */
+    private function pageStylesJs(): string {
+        if(version_compare(Debugger::VERSION, '2.13', '<')) return '';
+        $css = (string) file_get_contents($this->wire('config')->paths->TracyDebugger . 'styles/styles.css');
+        preg_match_all('#/\* page styles \*/(.*?)/\* end page styles \*/#s', $css, $matches);
+        $css = trim(\Tracy\Helpers::minifyCss(implode("\n", $matches[1])));
+        return '(function(){var s = new CSSStyleSheet(); s.replaceSync(' . json_encode($css) . '); document.adoptedStyleSheets = document.adoptedStyleSheets.concat(s);})();' . "\n";
     }
 
     /**

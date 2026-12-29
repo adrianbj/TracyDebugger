@@ -63,19 +63,19 @@ class EventInterceptorPanel extends BasePanel {
             function clearEvents() {
                 document.cookie = "tracyClearEventItems=true;expires=0;path=/";
 
-                var elements = document.getElementsByClassName("event-items");
+                var elements = tracyDoc.getElementsByClassName("event-items");
                 while(elements.length > 0) {
                     elements[0].parentNode.removeChild(elements[0]);
                 }
 
-                var icons = document.getElementsByClassName("eventInterceptorIconPath");
+                var icons = tracyDoc.getElementsByClassName("eventInterceptorIconPath");
                 i=0;
                 while(i < icons.length) {
                     icons[i].style.fill="'.TracyDebugger::COLOR_NORMAL.'";
                     i++;
                 }
 
-                var eventCounts = document.getElementsByClassName("eventCount");
+                var eventCounts = tracyDoc.getElementsByClassName("eventCount");
                 i=0;
                 while(i < eventCounts.length) {
                     eventCounts[i].textContent="";
@@ -86,20 +86,20 @@ class EventInterceptorPanel extends BasePanel {
             function setEventInterceptorHook(status) {
                 if(status === "remove") {
                     document.cookie = "eventInterceptorHook=;expires=Thu, 01 Jan 1970 00:00:01 GMT; path=/";
-                    document.getElementById("eventInterceptorHook").value = "";
-                    document.getElementById("eventHookLegend").textContent = "Enter an Event Hook (eg. PageRender::renderPage)";
+                    tracyDoc.getElementById("eventInterceptorHook").value = "";
+                    tracyDoc.getElementById("eventHookLegend").textContent = "Enter an Event Hook (eg. PageRender::renderPage)";
                 }
-                else if(document.getElementById("eventInterceptorHook").value != "") {
+                else if(tracyDoc.getElementById("eventInterceptorHook").value != "") {
                     var interceptEvent = {};
-                    interceptEvent.hook = document.getElementById("eventInterceptorHook").value;
-                    interceptEvent.when = document.getElementById("tracyEventWhenBefore").checked ? "before" : "after";
-                    interceptEvent.return = document.getElementById("tracyEventReturnFalse").checked ? "false" : "default";
+                    interceptEvent.hook = tracyDoc.getElementById("eventInterceptorHook").value;
+                    interceptEvent.when = tracyDoc.getElementById("tracyEventWhenBefore").checked ? "before" : "after";
+                    interceptEvent.return = tracyDoc.getElementById("tracyEventReturnFalse").checked ? "false" : "default";
                     document.cookie = "eventInterceptorHook="+tracyEventCookieToken+"|"+JSON.stringify(interceptEvent)+"; expires=0; path=/";
                     var hookName = document.createElement("strong"), hookWhen = document.createElement("em"), hookReturn = document.createElement("em");
                     hookName.textContent = interceptEvent.hook;
                     hookWhen.textContent = interceptEvent.when;
                     hookReturn.textContent = interceptEvent.return;
-                    var legend = document.getElementById("eventHookLegend");
+                    var legend = tracyDoc.getElementById("eventHookLegend");
                     legend.textContent = "";
                     legend.append(hookName, " ", hookWhen, " hook is set to return ", hookReturn);
                 }
@@ -107,11 +107,11 @@ class EventInterceptorPanel extends BasePanel {
                 if(status === "set") {
                     var fillColor = "'.TracyDebugger::COLOR_WARN.'";
                 }
-                else if(document.getElementById("tracyEventEntries").innerHTML == "No Events Intercepted" || document.getElementById("tracyEventEntries").innerHTML.trim() == "" || status === "remove") {
+                else if(tracyDoc.getElementById("tracyEventEntries").innerHTML == "No Events Intercepted" || tracyDoc.getElementById("tracyEventEntries").innerHTML.trim() == "" || status === "remove") {
                     var fillColor = "'.TracyDebugger::COLOR_NORMAL.'";
                 }
 
-                var icons = document.getElementsByClassName("eventInterceptorIconPath");
+                var icons = tracyDoc.getElementsByClassName("eventInterceptorIconPath");
                 i=0;
                 while(i < icons.length) {
                     icons[i].style.fill=fillColor;
@@ -120,11 +120,11 @@ class EventInterceptorPanel extends BasePanel {
             }
 
             var el;
-            el = document.getElementById("tracyClearEvents");
+            el = tracyDoc.getElementById("tracyClearEvents");
             if(el) el.addEventListener("click", function() { clearEvents(); });
-            el = document.getElementById("tracySetEventHook");
+            el = tracyDoc.getElementById("tracySetEventHook");
             if(el) el.addEventListener("click", function() { setEventInterceptorHook("set"); });
-            el = document.getElementById("tracyRemoveEventHook");
+            el = tracyDoc.getElementById("tracyRemoveEventHook");
             if(el) el.addEventListener("click", function() { setEventInterceptorHook("remove"); });
         </script>
 

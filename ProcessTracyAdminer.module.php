@@ -107,7 +107,8 @@ class ProcessTracyAdminer extends Process implements Module {
                     const hasHorizontalScrollbar = body.scrollWidth > body.clientWidth || html.scrollWidth > html.clientWidth;
                     const hasVerticalScrollbar = body.scrollHeight > body.clientHeight || html.scrollHeight > html.clientHeight;
 
-                    const tracyDebugBar = document.getElementById("tracy-debug-bar");
+                    const tracyRoot = (window.Tracy && Tracy.Debug && Tracy.Debug.shadow) || document;
+                    const tracyDebugBar = tracyRoot.getElementById("tracy-debug-bar");
 
                     if (tracyDebugBar) {
                         if (hasHorizontalScrollbar) {

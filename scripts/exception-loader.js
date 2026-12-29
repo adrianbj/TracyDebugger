@@ -30,7 +30,7 @@ if(!tracyExceptionLoader) {
         },
 
         getMainPanel: function() {
-            return document.getElementById(tracyExceptionLoader.PANEL_ID_PREFIX);
+            return tracyDoc.getElementById(tracyExceptionLoader.PANEL_ID_PREFIX);
         },
 
         updateFileTreeHighlight: function(panelEl) {
@@ -56,7 +56,11 @@ if(!tracyExceptionLoader) {
             var title = panelEl.querySelector("#panelTitleFilePath");
             if(title) title.textContent = '';
             var bs = document.getElementById('tracy-bs');
-            if(bs) {
+            if(Tracy.BlueScreen.host) {
+                Tracy.BlueScreen.host.remove();
+                document.documentElement.classList.remove('tracy-bs-visible');
+            }
+            else if(bs) {
                 while(bs.firstChild) bs.removeChild(bs.firstChild);
                 bs.appendChild(document.createElement("footer"));
             }
@@ -93,7 +97,7 @@ if(!tracyExceptionLoader) {
                     if(xmlhttp.readyState == XMLHttpRequest.DONE) {
                         if(xmlhttp.status == 200 && xmlhttp.responseText !== "" && xmlhttp.responseText !== "[]") {
                             var fileData = JSON.parse(xmlhttp.responseText);
-                            var viewerCode = document.getElementById("tracyExceptionsViewerCode");
+                            var viewerCode = tracyDoc.getElementById("tracyExceptionsViewerCode");
                             var isBlueScreen = fileData.contents.replace(/^\s+/, '').substring(0, 15).toLowerCase() === '<!doctype html>';
 
                             if(isBlueScreen) {
@@ -102,7 +106,16 @@ if(!tracyExceptionLoader) {
                                 var styles = doc.querySelectorAll("style");
                                 var bsEl = doc.getElementById("tracy-bs");
                                 var bsContent = "";
-                                styles.forEach(function(s) { bsContent += s.outerHTML; });
+                                if(Tracy.adoptStyleSheets) {
+                                    // Tracy 2.13+ has the styles already and finds the markup by class, which files
+                                    // logged by older versions don't have
+                                    if(bsEl) bsEl.classList.add("tracy-bs");
+                                    var bsToggle = doc.getElementById("tracy-bs-toggle");
+                                    if(bsToggle) bsToggle.classList.add("tracy-bs-toggle");
+                                }
+                                else {
+                                    styles.forEach(function(s) { bsContent += s.outerHTML; });
+                                }
                                 if(bsEl) bsContent += bsEl.outerHTML;
 
                                 if(typeof tracyFileEditorLoader !== "undefined" && bsEl) {
@@ -145,7 +158,7 @@ if(!tracyExceptionLoader) {
                                 tempEl.textContent = fileData.contents;
                                 var escapedContents = tempEl.innerHTML;
 
-                                var bsContent =
+                                var bsContent = Tracy.adoptStyleSheets ? '' :
                                     '<style>' +
                                     '#tracy-bs{font:9pt/1.5 Verdana,sans-serif;background:white;color:#333;position:absolute;left:0;top:0;width:100%;text-align:left}' +
                                     '#tracy-bs-toggle{position:absolute;right:.5em;top:.5em;text-decoration:none;background:#CD1818;color:white!important;padding:3px}' +
@@ -158,9 +171,10 @@ if(!tracyExceptionLoader) {
                                     '#tracy-bs pre{font:9pt/1.5 Consolas,monospace!important;background:#FDF5CE;padding:.4em .7em;border:2px solid #ffffffa6;overflow:auto;white-space:pre-wrap;word-wrap:break-word}' +
                                     '#tracy-bs footer ul{font-size:7pt;padding:20px;margin:0;color:#777;background:#F6F5F3;border-top:1px solid #DDD;list-style:none}' +
                                     '#tracy-bs .tracy-footer--sticky{position:fixed;width:100%;bottom:0}' +
-                                    '</style>' +
-                                    '<tracy-div id="tracy-bs" itemscope>' +
-                                    '<a id="tracy-bs-toggle" href="#" class="tracy-toggle">&#xfeff;</a>' +
+                                    '</style>';
+                                bsContent +=
+                                    '<tracy-div id="tracy-bs" class="tracy-bs" itemscope>' +
+                                    '<a id="tracy-bs-toggle" href="#" class="tracy-bs-toggle tracy-toggle">&#xfeff;</a>' +
                                     '<div class="tracy-bs-main">' +
                                     '<section class="tracy-section tracy-section--error">' +
                                     '<h1><span></span></h1>' +
@@ -175,7 +189,7 @@ if(!tracyExceptionLoader) {
                                 Tracy.BlueScreen.loadAjax(bsContent);
                             }
 
-                            var tracyBs = document.getElementById("tracy-bs");
+                            var tracyBs = (Tracy.BlueScreen.shadow || document).getElementById("tracy-bs");
                             if(tracyBs) tracyBs.style.zIndex = "100";
 
                         }
@@ -287,9 +301,10 @@ if(!tracyExceptionLoader) {
             const doc = htmlElement.classList.contains('tracy-bs-visible') ? document.body : document;
 
             doc.addEventListener("click", function(e) {
-                if (!e.target) return;
+                const target = tracyTarget(e);
+                if (!target) return;
 
-                var mdBtn = e.target.closest && e.target.closest(".tracy-md-copy-btn");
+                var mdBtn = target.closest && target.closest(".tracy-md-copy-btn");
                 if (mdBtn) {
                     e.preventDefault();
                     e.stopPropagation();
@@ -297,13 +312,13 @@ if(!tracyExceptionLoader) {
                     return;
                 }
 
-                if (e.target.id === 'clearException') {
-                    var clearPanel = tracyExceptionLoader.findOriginatingPanel(e.target);
+                if (target.id === 'clearException') {
+                    var clearPanel = tracyExceptionLoader.findOriginatingPanel(target);
                     if (clearPanel) tracyExceptionLoader.clearViewer(clearPanel);
                     return;
                 }
 
-                let curEl = e.target;
+                let curEl = target;
                 while (curEl && curEl.tagName !== "A") {
                     curEl = curEl.parentNode;
                 }

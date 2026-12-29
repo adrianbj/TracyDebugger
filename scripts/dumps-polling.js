@@ -87,7 +87,7 @@
     }
 
     function updateRecorderPanel(entries) {
-        var panel = document.getElementById(recorderPanelId);
+        var panel = tracyDoc.getElementById(recorderPanelId);
         if(!panel) {
             // panel isn't in the bar on this page — new dumps will appear on the
             // next natural reload; don't force one, to avoid surprising the user
@@ -126,7 +126,7 @@
             }
             panel.dataset.tracyContent = temp.innerHTML;
         } else {
-            var container = document.getElementById("tracyDumpsRecorderEntries");
+            var container = tracyDoc.getElementById("tracyDumpsRecorderEntries");
             if(!container) return;
 
             removeNoRecordsText(container);
@@ -147,15 +147,15 @@
                 if(window.Tracy && Tracy.Dumper) Tracy.Dumper.init(itemsDiv);
             }
 
-            if(!document.getElementById("clearRecorderDumpsBtn")) {
+            if(!tracyDoc.getElementById("clearRecorderDumpsBtn")) {
                 var btnDiv = document.createElement("div");
                 btnDiv.style.cssText = "margin:10px 0 5px 0; text-align:right";
                 btnDiv.innerHTML = tracyTrusted.html('<input type="submit" id="clearRecorderDumpsBtn" value="Clear Dumps" />');
                 container.parentNode.insertBefore(btnDiv, container.nextSibling);
-                document.getElementById("clearRecorderDumpsBtn").addEventListener("click", function() { clearRecorderDumps(); });
+                tracyDoc.getElementById("clearRecorderDumpsBtn").addEventListener("click", function() { clearRecorderDumps(); });
             }
 
-            var bar = document.getElementById("tracy-debug-bar");
+            var bar = tracyDoc.getElementById("tracy-debug-bar");
             var barHeight = bar ? bar.offsetHeight : 50;
             var maxH = window.innerHeight - barHeight - 10;
             panel.style.maxHeight = maxH + "px";
@@ -168,12 +168,12 @@
             }
         }
 
-        var badges = document.getElementsByClassName("dumpsRecorderCount");
+        var badges = tracyDoc.getElementsByClassName("dumpsRecorderCount");
         for(i = 0; i < badges.length; i++) {
             badges[i].textContent = entries.length > 0 ? entries.length : "";
         }
         if(entries.length > 0) {
-            var iconPaths = document.getElementsByClassName("dumpsRecorderIconPath");
+            var iconPaths = tracyDoc.getElementsByClassName("dumpsRecorderIconPath");
             for(i = 0; i < iconPaths.length; i++) {
                 iconPaths[i].style.fill = window.TracyColorWarn || "#ff8309";
             }
@@ -189,7 +189,7 @@
 
     function init() {
         // this script is in every bar bundle, so only poll when the Dumps Recorder panel is in this bar
-        if(!document.getElementById(recorderPanelId)) return;
+        if(!tracyDoc.getElementById(recorderPanelId)) return;
         // lastSeenId stays -1 until the first poll, which fully syncs the panel from
         // the polled entries (replacing the server-rendered set) so nothing is duplicated
         pollTimer = setTimeout(poll, pollInterval);

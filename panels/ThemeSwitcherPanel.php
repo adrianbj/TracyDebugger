@@ -71,7 +71,7 @@ class ThemeSwitcherPanel extends BasePanel {
         $out .= '
         <script' . TracyDebugger::getNonceAttr() . '>
             (function() {
-                var form = document.querySelector("form[name=themeSwitcherPanel]");
+                var form = tracyDoc.querySelector("form[name=themeSwitcherPanel]");
                 if(!form) return;
                 function submitOnly(keep) {
                     form.querySelectorAll("select, input[data-multi-value]").forEach(function(el) {

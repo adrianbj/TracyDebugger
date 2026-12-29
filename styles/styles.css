@@ -2,6 +2,7 @@ tracy-div:not(a b), tracy-div:not(a b) * {
     border-radius: 0 !important;
 }
 
+/* page styles */
 #tracy-show-button {
     position: fixed !important;
     bottom: 0 !important;
@@ -24,11 +25,42 @@ tracy-div:not(a b), tracy-div:not(a b) * {
 body.tracyHidden:before {
     display: none;
 }
+/* end page styles */
 
-#tracy-debug * {
+/* main.js makes the bar a popover, which browsers give overflow: auto */
+#tracy-debug-bar[popover] {
+    overflow: visible;
+}
+
+/* Tracy 2.13+ has its CSS in cascade layers, so this has to be in one too or it would override Tracy's fonts. Older
+versions have the bar in the page, so there it's under <body> */
+@layer tracy-base {
+    #tracy-debug * {
+        font: inherit;
+    }
+
+    #tracy-debug button {
+        color: inherit;
+    }
+
+    #tracy-debug li {
+        display: block;
+    }
+
+    #tracy-debug pre.tracy-dump {
+        overflow: auto;
+    }
+}
+
+#tracy-debug .tracyDumpsToggler {
     font: inherit;
 }
 
+:where(body) #tracy-debug * {
+    font: inherit;
+}
+
+/* page styles */
 .tracy-inner {
     height: 100% !important;
 }
@@ -36,6 +68,7 @@ body.tracyHidden:before {
 .tracy-inner:not(.tracy-icons):not(.tracy-label):not(.ace_editor) {
     font: normal normal 13px/1.3 Arial, sans-serif !important;
 }
+/* end page styles */
 
 #tracy-debug-logo {
     display: inline-flex;
@@ -480,10 +513,13 @@ button.tracyCopyBtn:focus {
     font: 11pt/1.5 monospace !important;
 }
 
+/* page styles */
 .tracy-inner pre * {
     font-family: monospace !important;
 }
+/* end page styles */
 
+/* page styles */
 pre.tracy-dump, .tracy-echo {
     background: transparent !important;
     color: #444444 !important;
@@ -523,6 +559,18 @@ td pre.tracy-dump {
     bottom: 0px !important;
 }
 
+.tracy-dump-location-container .tracy-dump-location {
+    color: gray;
+    opacity: .5;
+    cursor: pointer;
+}
+
+.tracy-dump-location-container .tracy-dump-location:hover,
+.tracy-dump-location-container .tracy-dump-location:focus {
+    opacity: 1;
+}
+/* end page styles */
+
 .tracy-inner td {
     word-wrap: break-word !important;
 }
@@ -556,6 +604,7 @@ td pre.tracy-dump {
     /* IE 5+ */
 }
 
+/* page styles */
 .tracy-inner pre {
     white-space: pre-wrap !important;
     /* Since CSS 2.1 */
@@ -573,6 +622,8 @@ td pre.tracy-dump {
     display: inline-block;
     border: none !important;
 }
+
+/* end page styles */
 
 /* ensure click on linked SVG icon is on the parent a */
 
@@ -594,14 +645,23 @@ td pre.tracy-dump {
 }
 
 .tracy-section {
-    padding: 10px 0;
     border-top: 1px dotted #D2D2D2;
 }
 
+.tracy-panel .tracy-section {
+    padding: 10px 0;
+}
+
+/* page styles */
 .tracy-toggle {
     font-size: 13px !important;
     padding-bottom: 2px !important;
 }
+
+.tracy-inner a.tracy-toggle {
+    display: inline;
+}
+/* end page styles */
 
 ul.pw-info-links {
     border-top: 1px solid #CCCCCC !important;
@@ -1279,6 +1339,7 @@ button[data-tab-id].tracyTabRunning .button-label::before {
     scroll-behavior:smooth;
 }
 
+/* page styles */
 .tracy-DumpPanel {
     font: normal normal 13px/1.3 Arial, sans-serif !important;
     font-weight: normal !important;
@@ -1303,6 +1364,7 @@ button[data-tab-id].tracyTabRunning .button-label::before {
     border: 1px solid #D2D2D2 !important;
     border-bottom: 0 !important;
 }
+/* end page styles */
 
 .tracyPageFilesPage {
     background: transparent !important;
@@ -1896,6 +1958,7 @@ button[data-tab-id].tracyTabRunning .button-label::before {
     color: #000;
 }
 
+/* page styles */
 .tracy-md-copy-btn:hover {
     opacity: 1 !important;
     color: #000 !important;
@@ -1939,6 +2002,7 @@ button[data-tab-id].tracyTabRunning .button-label::before {
     color: #000;
     border-color: #888;
 }
+/* end page styles */
 
 .tracy-console-echo {
     padding-right: 28px;
@@ -2016,7 +2080,7 @@ button[data-tab-id].tracyTabRunning .button-label::before {
 }
 
 .tracy-file-tree .tft-d>a {
-    color: inherit;
+    color: #125EAE;
 }
 
 .tracy-file-tree .tft-d a.active:after,
@@ -2212,6 +2276,7 @@ button[data-tab-id].tracyTabRunning .button-label::before {
     cursor: grabbing !important;
 }
 
+/* page styles */
 div#tracyDumpEntries {
     position: relative !important;
 }
@@ -2340,6 +2405,7 @@ span.tracyDumpsExpander {
 span.tracyDumpsCollapser {
     right: 35px;
 }
+/* end page styles */
 
 .maximizedConsole {
     position: fixed !important;
@@ -2385,9 +2451,11 @@ span.tracyDumpsCollapser {
     fill: white;
 }
 
+/* page styles */
 .noscroll {
     overflow: hidden !important;
 }
+/* end page styles */
 
 .tracyHidden {
     display:none;
@@ -2421,6 +2489,7 @@ https://github.com/ajaxorg/ace/issues/2872
     margin: 0 !important;
 }
 
+/* page styles */
 .wrap_adminer_EditFieldLink {
     position:relative;
     display: block !important;
@@ -2443,3 +2512,4 @@ https://github.com/ajaxorg/ace/issues/2872
 .adminer_EditFieldLink svg {
     display:block;
 }
+/* end page styles */

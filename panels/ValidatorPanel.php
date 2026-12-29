@@ -419,7 +419,7 @@ class ValidatorPanel extends BasePanel {
             $out .= '<div id="results"><p>Validating this page at validator.w3.org&hellip;</p></div>
             <script' . TracyDebugger::getNonceAttr() . '>
                 (function() {
-                    var panel = document.getElementById("tracy-debug-panel-ProcessWire-ValidatorPanel");
+                    var panel = tracyDoc.getElementById("tracy-debug-panel-ProcessWire-ValidatorPanel");
                     if(!panel) return;
                     var results = panel.querySelector("#results");
                     var heading = panel.querySelector("#tracyValidatorHeading");
@@ -435,7 +435,7 @@ class ValidatorPanel extends BasePanel {
                         }
                         results.innerHTML = tracyTrusted.html(data.html);
                         if(heading && data.heading) heading.innerHTML = tracyTrusted.html(data.heading);
-                        var tab = document.querySelector("#tracy-debug-bar a[rel=tracy-debug-panel-ProcessWire-ValidatorPanel]");
+                        var tab = tracyDoc.querySelector("#tracy-debug-bar a[rel=tracy-debug-panel-ProcessWire-ValidatorPanel]");
                         if(tab && data.tab) tab.innerHTML = tracyTrusted.html(data.tab);
                     };
                     xhr.open("POST", ' . json_encode((string) ($_SERVER['REQUEST_URI'] ?? ''), $jsonFlags) . ', true);

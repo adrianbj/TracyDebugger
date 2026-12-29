@@ -177,14 +177,14 @@ class FileEditorPanel extends BasePanel {
                 },
 
                 toggleKeyboardShortcuts: function() {
-                    document.getElementById("fileEditorKeyboardShortcuts").classList.toggle('tracyHidden');
+                    tracyDoc.getElementById("fileEditorKeyboardShortcuts").classList.toggle('tracyHidden');
                 },
 
                 getRawFileEditorCode: function() {
-                    document.cookie = "tracyFileEditorFilePath=" + encodeURIComponent(document.getElementById('fileEditorFilePath').value) + "; path=/";
+                    document.cookie = "tracyFileEditorFilePath=" + encodeURIComponent(tracyDoc.getElementById('fileEditorFilePath').value) + "; path=/";
 
                     // doing btoa because if code contains <script>, browsers are failing with ERR_BLOCKED_BY_XSS_AUDITOR
-                    document.getElementById("tracyFileEditorRawCode").textContent = btoa(unescape(encodeURIComponent(tracyFileEditor.tfe.getValue())));
+                    tracyDoc.getElementById("tracyFileEditorRawCode").textContent = btoa(unescape(encodeURIComponent(tracyFileEditor.tfe.getValue())));
                 },
 
                 isDirty: function() {
@@ -193,7 +193,7 @@ class FileEditorPanel extends BasePanel {
                 },
 
                 updateDirtyIndicator: function() {
-                    var el = document.getElementById('panelTitleDirty');
+                    var el = tracyDoc.getElementById('panelTitleDirty');
                     if(!el) return;
                     el.style.display = tracyFileEditor.isDirty() ? 'inline-block' : 'none';
                 },
@@ -206,12 +206,12 @@ class FileEditorPanel extends BasePanel {
 
                 saveViaAjax: function(submitName) {
                     if(!tracyFileEditor.tfe || typeof tracyFileEditor.tfe.getValue !== 'function') return;
-                    var form = document.getElementById('tracyFileEditorSubmission');
+                    var form = tracyDoc.getElementById('tracyFileEditorSubmission');
                     if(!form) return;
                     tracyFileEditor.getRawFileEditorCode();
                     var formData = new FormData(form);
                     formData.append(submitName, '1');
-                    var btn = document.getElementById(submitName);
+                    var btn = tracyDoc.getElementById(submitName);
                     var origValue = btn ? btn.value : null;
                     if(btn) {
                         btn.value = 'Saving...';
@@ -249,12 +249,12 @@ class FileEditorPanel extends BasePanel {
                 },
 
                 toggleFullscreen: function() {
-                    var tracyFileEditorPanel = document.getElementById('tracy-debug-panel-ProcessWire-FileEditorPanel');
-                    if(!document.getElementById("tracyFileEditorCodeContainer").classList.contains("maximizedConsole")) {
+                    var tracyFileEditorPanel = tracyDoc.getElementById('tracy-debug-panel-ProcessWire-FileEditorPanel');
+                    if(!tracyDoc.getElementById("tracyFileEditorCodeContainer").classList.contains("maximizedConsole")) {
                         window.Tracy.Debug.panels["tracy-debug-panel-ProcessWire-FileEditorPanel"].toFloat();
                         // hack to hide resize handle that was showing through
                         tracyFileEditorPanel.style.resize = 'none';
-                        if(this.isSafari()) {
+                        if(this.isSafari() && !window.Tracy.Debug.shadow) {
                             // Safari doesn't support position:fixed on elements outside document body
                             // so move File Editor panel to body when in fullscreen mode
                             document.body.appendChild(tracyFileEditorPanel);
@@ -262,11 +262,11 @@ class FileEditorPanel extends BasePanel {
                     }
                     else {
                         tracyFileEditorPanel.style.resize = 'both';
-                        if(this.isSafari()) {
-                            document.getElementById("tracy-debug").appendChild(tracyFileEditorPanel);
+                        if(this.isSafari() && !window.Tracy.Debug.shadow) {
+                            tracyDoc.getElementById("tracy-debug").appendChild(tracyFileEditorPanel);
                         }
                     }
-                    document.getElementById("tracyFileEditorCodeContainer").classList.toggle("maximizedConsole");
+                    tracyDoc.getElementById("tracyFileEditorCodeContainer").classList.toggle("maximizedConsole");
                     document.documentElement.classList.toggle('noscroll');
                     tracyFileEditor.resizeAce();
                 },
@@ -275,7 +275,7 @@ class FileEditorPanel extends BasePanel {
 
                     if(typeof tracyFileEditor.tfe.resize == 'function') tracyFileEditor.tfe.resize(true);
                     if(focus && typeof tracyFileEditor.tfe.focus == 'function') {
-                        document.getElementById("tracy-debug-panel-ProcessWire-FileEditorPanel").classList.add('tracy-focused');
+                        tracyDoc.getElementById("tracy-debug-panel-ProcessWire-FileEditorPanel").classList.add('tracy-focused');
                         tracyFileEditor.tfe.focus();
                     }
                 }
@@ -284,7 +284,7 @@ class FileEditorPanel extends BasePanel {
 
             tracyJSLoader.load("$aceUrl", function() {
                 if(typeof ace !== "undefined") {
-                    tracyFileEditor.tfe = ace.edit("tracyFileEditorCode");
+                    tracyFileEditor.tfe = ace.edit(tracyDoc.getElementById("tracyFileEditorCode"));
                     tracyFileEditor.lineHeight = tracyFileEditor.codeLineHeight;
                     tracyFileEditor.tfe.container.style.lineHeight = tracyFileEditor.lineHeight + 'px';
                     tracyFileEditor.tfe.setFontSize(tracyFileEditor.codeFontSize);
@@ -296,10 +296,10 @@ class FileEditorPanel extends BasePanel {
                         name: 'tracyFileEditorSave',
                         bindKey: { win: 'Ctrl-S', mac: 'Cmd-S' },
                         exec: function() {
-                            if(document.getElementById('tracySaveFileCode')) {
+                            if(tracyDoc.getElementById('tracySaveFileCode')) {
                                 tracyFileEditor.saveViaAjax('tracySaveFileCode');
                             }
-                            else if(document.getElementById('tracyChangeTemplateCode')) {
+                            else if(tracyDoc.getElementById('tracyChangeTemplateCode')) {
                                 tracyFileEditor.saveViaAjax('tracyChangeTemplateCode');
                             }
                         }
@@ -338,7 +338,8 @@ class FileEditorPanel extends BasePanel {
 
                         // set autocomplete and other options
                         ace.config.loadModule('ace/ext/language_tools', function () {
-                            document.getElementById("tracyFileEditorCode").style.visibility = "visible";
+                            tracyJSLoader.shadowAcePopups();
+                            tracyDoc.getElementById("tracyFileEditorCode").style.visibility = "visible";
                             if(tracyFileEditor.tracyFileEditorFilePath) {
                                 tracyFileEditor.ignoreChange = true;
                                 tracyFileEditor.tfe.setValue($tracyFileEditorFileCode);
@@ -429,7 +430,7 @@ class FileEditorPanel extends BasePanel {
                         // create and append toggle fullscreen/restore buttons
                         var toggleFullscreenButton = document.createElement('div');
                         toggleFullscreenButton.innerHTML = tracyTrusted.html('<span class="fullscreenToggleButton" title="Toggle fullscreen">$maximizeSvg</span>');
-                        document.getElementById("tracyFileEditorContainer").querySelector('.ace_gutter').prepend(toggleFullscreenButton);
+                        tracyDoc.getElementById("tracyFileEditorContainer").querySelector('.ace_gutter').prepend(toggleFullscreenButton);
                         toggleFullscreenButton.querySelector('.fullscreenToggleButton').addEventListener('click', function() { tracyFileEditor.toggleFullscreen(); });
 
                         // checks for changes to the panel
@@ -446,18 +447,18 @@ class FileEditorPanel extends BasePanel {
                                 }
                             });
                         });
-                        tracyFileEditor.observer.observe(document.getElementById("tracy-debug-panel-ProcessWire-FileEditorPanel"), config);
+                        tracyFileEditor.observer.observe(tracyDoc.getElementById("tracy-debug-panel-ProcessWire-FileEditorPanel"), config);
 
                         // this is necessary for Safari, but not Chrome and Firefox
                         // otherwise resizing panel container doesn't resize internal panes
                         if(tracyFileEditor.isSafari()) {
-                            document.getElementById("tracy-debug-panel-ProcessWire-FileEditorPanel").addEventListener('mousemove', function() {
+                            tracyDoc.getElementById("tracy-debug-panel-ProcessWire-FileEditorPanel").addEventListener('mousemove', function() {
                                 tracyFileEditor.resizeAce();
                             });
                         }
 
-                        document.getElementById("tracyFileEditorCode").querySelector(".ace_text-input").addEventListener("keydown", function(e) {
-                            if(document.getElementById("tracy-debug-panel-ProcessWire-FileEditorPanel").classList.contains("tracy-focused")) {
+                        tracyDoc.getElementById("tracyFileEditorCode").querySelector(".ace_text-input").addEventListener("keydown", function(e) {
+                            if(tracyDoc.getElementById("tracy-debug-panel-ProcessWire-FileEditorPanel").classList.contains("tracy-focused")) {
                                 if(e.ctrlKey && e.shiftKey) {
                                     e.preventDefault();
                                     // enter
@@ -469,7 +470,7 @@ class FileEditorPanel extends BasePanel {
                         });
 
                         window.onresize = function(event) {
-                            if(document.getElementById("tracy-debug-panel-ProcessWire-FileEditorPanel").classList.contains("tracy-focused")) {
+                            if(tracyDoc.getElementById("tracy-debug-panel-ProcessWire-FileEditorPanel").classList.contains("tracy-focused")) {
                                 tracyFileEditor.resizeAce();
                             }
                         };
@@ -485,11 +486,11 @@ class FileEditorPanel extends BasePanel {
 
             document.cookie = "tracyTestFileEditor=;expires=Thu, 01 Jan 1970 00:00:01 GMT; path=/";
 
-            document.getElementById('tracyFileEditorKeyboardShortcuts').addEventListener('click', function() { tracyFileEditor.toggleKeyboardShortcuts(); });
-            document.getElementById('tfe_recently_opened').addEventListener('change', function() { tracyFileEditorLoader.loadFileEditor(this.value); });
+            tracyDoc.getElementById('tracyFileEditorKeyboardShortcuts').addEventListener('click', function() { tracyFileEditor.toggleKeyboardShortcuts(); });
+            tracyDoc.getElementById('tfe_recently_opened').addEventListener('change', function() { tracyFileEditorLoader.loadFileEditor(this.value); });
 
             (function() {
-                var feForm = document.getElementById('tracyFileEditorSubmission');
+                var feForm = tracyDoc.getElementById('tracyFileEditorSubmission');
                 if(!feForm) return;
                 feForm.addEventListener('submit', function(e) {
                     var submitter = e.submitter;

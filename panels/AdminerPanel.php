@@ -154,9 +154,9 @@ class AdminerPanel extends BasePanel {
 
         $out .= '
         <script' . TracyDebugger::getNonceAttr() . '>
-            document.getElementById("adminerBack").addEventListener("click", function(e) { e.preventDefault(); history.back(); });
-            document.getElementById("adminerForward").addEventListener("click", function(e) { e.preventDefault(); history.forward(); });
-            document.getElementById("adminerReload").addEventListener("click", function(e) { e.preventDefault(); document.getElementById("adminer-iframe").contentWindow.location.reload(); });
+            tracyDoc.getElementById("adminerBack").addEventListener("click", function(e) { e.preventDefault(); history.back(); });
+            tracyDoc.getElementById("adminerForward").addEventListener("click", function(e) { e.preventDefault(); history.forward(); });
+            tracyDoc.getElementById("adminerReload").addEventListener("click", function(e) { e.preventDefault(); tracyDoc.getElementById("adminer-iframe").contentWindow.location.reload(); });
         </script>';
 
         return $out;

@@ -43,9 +43,9 @@ class AdminToolsPanel extends BasePanel {
                 location.reload();
             }
 
-            var restoreBtn = document.getElementById("tracyRestoreFieldStatus");
+            var restoreBtn = tracyDoc.getElementById("tracyRestoreFieldStatus");
             if(restoreBtn) restoreBtn.addEventListener("click", function() { unhideUnlockFields(true); });
-            var unhideBtn = document.getElementById("tracyUnhideUnlockFields");
+            var unhideBtn = tracyDoc.getElementById("tracyUnhideUnlockFields");
             if(unhideBtn) unhideBtn.addEventListener("click", function() { unhideUnlockFields(); });
         </script>';
 

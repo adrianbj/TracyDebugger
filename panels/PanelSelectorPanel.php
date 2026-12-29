@@ -125,7 +125,7 @@ class PanelSelectorPanel extends BasePanel {
         <script' . TracyDebugger::getNonceAttr() . '>
             function getSelectedTracyPanelCheckboxes() {
                 var selchbox = [];
-                var inpfields = document.getElementsByName("selectedPanels[]");
+                var inpfields = tracyDoc.getElementsByName("selectedPanels[]");
                 var nr_inpfields = inpfields.length;
                 for(var i=0; i<nr_inpfields; i++) {
                     if(inpfields[i].checked == true) selchbox.push(inpfields[i].value);
@@ -170,7 +170,7 @@ class PanelSelectorPanel extends BasePanel {
             }
 
             function toggleAllTracyPanels(ele) {
-                var checkboxes = document.getElementsByName("selectedPanels[]");
+                var checkboxes = tracyDoc.getElementsByName("selectedPanels[]");
                 if(ele.checked) {
                     for(var i = 0; i < checkboxes.length; i++) {
                         if(checkboxes[i].disabled === false) {
@@ -194,19 +194,19 @@ class PanelSelectorPanel extends BasePanel {
             }
 
             var el;
-            el = document.getElementById("tracyPanelsOnce");
+            el = tracyDoc.getElementById("tracyPanelsOnce");
             if(el) el.addEventListener("click", function() { changeTracyPanels("Once"); });
-            el = document.getElementById("tracyPanelsSticky");
+            el = tracyDoc.getElementById("tracyPanelsSticky");
             if(el) el.addEventListener("click", function() { changeTracyPanels("Sticky"); });
-            el = document.getElementById("tracyPanelsReset");
+            el = tracyDoc.getElementById("tracyPanelsReset");
             if(el) el.addEventListener("click", function() { resetTracyPanels(); });
-            el = document.getElementById("tracyGuestDumps");
+            el = tracyDoc.getElementById("tracyGuestDumps");
             if(el) el.addEventListener("click", function() { toggleGuestDumps(); });
-            el = document.getElementById("tracyStrictMode");
+            el = tracyDoc.getElementById("tracyStrictMode");
             if(el) el.addEventListener("click", function() { toggleStrictMode(); });
-            el = document.getElementById("tracyDisable");
+            el = tracyDoc.getElementById("tracyDisable");
             if(el) el.addEventListener("click", function() { disableTracy(); });
-            el = document.getElementById("tracyToggleAllPanels");
+            el = tracyDoc.getElementById("tracyToggleAllPanels");
             if(el) el.addEventListener("change", function() { toggleAllTracyPanels(this); });
 
         </script>

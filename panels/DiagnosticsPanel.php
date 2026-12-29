@@ -1377,7 +1377,7 @@ class DiagnosticsPanel extends BasePanel {
         <p id="tracyWebAccessCheck">Checking that the TracyDebugger cache folder is not readable over the web&hellip;</p>
         <script' . TracyDebugger::getNonceAttr() . '>
             (function() {
-                var el = document.getElementById("tracyWebAccessCheck");
+                var el = tracyDoc.getElementById("tracyWebAccessCheck");
                 if(!el || !window.fetch) return;
                 fetch(' . $probeUrl . ', {cache: "no-store", credentials: "omit"}).then(function(response) {
                     return response.text().then(function(text) {
@@ -1514,7 +1514,7 @@ class DiagnosticsPanel extends BasePanel {
                 }
             }
 
-            var dsmBtn = document.getElementById('tracyDedicatedServerMode');
+            var dsmBtn = tracyDoc.getElementById('tracyDedicatedServerMode');
             if(dsmBtn) dsmBtn.addEventListener('click', function() { toggleDedicatedServerMode(); });
         </script>
 HTML;

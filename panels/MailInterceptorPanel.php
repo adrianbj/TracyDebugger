@@ -111,19 +111,19 @@ class MailInterceptorPanel extends BasePanel {
             function clearEmails() {
                 document.cookie = "tracyClearMailItems=true;expires=0;path=/";
 
-                var elements = document.getElementsByClassName("mail-items");
+                var elements = tracyDoc.getElementsByClassName("mail-items");
                 while(elements.length > 0) {
                     elements[0].parentNode.removeChild(elements[0]);
                 }
 
-                var icons = document.getElementsByClassName("emailInterceptorIconPath");
+                var icons = tracyDoc.getElementsByClassName("emailInterceptorIconPath");
                 i=0;
                 while(i < icons.length) {
                     icons[i].style.fill="'.TracyDebugger::COLOR_NORMAL.'";
                     i++;
                 }
 
-                var mailCounts = document.getElementsByClassName("mailCount");
+                var mailCounts = tracyDoc.getElementsByClassName("mailCount");
                 i=0;
                 while(i < mailCounts.length) {
                     mailCounts[i].textContent="";
@@ -132,32 +132,33 @@ class MailInterceptorPanel extends BasePanel {
             }
 
             function setTestEmail(status) {
-                var setEmailButton = document.getElementById("setEmailButton");
-                var removeEmailButton = document.getElementById("removeEmailButton");
+                var setEmailButton = tracyDoc.getElementById("setEmailButton");
+                var removeEmailButton = tracyDoc.getElementById("removeEmailButton");
                 if(status === "remove") {
                     document.cookie = "tracyTestEmail=;expires=Thu, 01 Jan 1970 00:00:01 GMT; path=/";
-                    document.getElementById("tracyTestEmail").value = "";
+                    tracyDoc.getElementById("tracyTestEmail").value = "";
                     removeEmailButton.disabled = true;
                     setEmailButton.disabled = false;
-                    document.getElementById("tracyTestEmail").style.color = "#000000";
+                    tracyDoc.getElementById("tracyTestEmail").style.color = "#000000";
                 }
-                else if(document.getElementById("tracyTestEmail").value != "") {
-                    document.cookie = "tracyTestEmail="+tracyMailCookieToken+"|"+document.getElementById("tracyTestEmail").value+"; expires=0; path=/";
+                else if(tracyDoc.getElementById("tracyTestEmail").value != "") {
+                    document.cookie = "tracyTestEmail="+tracyMailCookieToken+"|"+tracyDoc.getElementById("tracyTestEmail").value+"; expires=0; path=/";
                     removeEmailButton.disabled = false;
                     setEmailButton.disabled = true;
-                    document.getElementById("tracyTestEmail").style.color = "#009900";
+                    tracyDoc.getElementById("tracyTestEmail").style.color = "#009900";
                 }
             }
 
             var el;
-            el = document.getElementById("tracyClearEmails");
+            el = tracyDoc.getElementById("tracyClearEmails");
             if(el) el.addEventListener("click", function() { clearEmails(); });
-            el = document.getElementById("setEmailButton");
+            el = tracyDoc.getElementById("setEmailButton");
             if(el) el.addEventListener("click", function() { setTestEmail("set"); });
-            el = document.getElementById("removeEmailButton");
+            el = tracyDoc.getElementById("removeEmailButton");
             if(el) el.addEventListener("click", function() { setTestEmail("remove"); });
             document.addEventListener("click", function(e) {
-                var link = e.target && e.target.closest ? e.target.closest(".tracy-mail-load-remote") : null;
+                var clicked = (e.composedPath && e.composedPath()[0]) || e.target;
+                var link = clicked && clicked.closest ? clicked.closest(".tracy-mail-load-remote") : null;
                 if(!link) return;
                 e.preventDefault();
                 var frame = link.parentNode.querySelector("iframe");

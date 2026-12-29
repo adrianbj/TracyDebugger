@@ -139,7 +139,7 @@ Object.assign(tracyConsole, {
             },
 
             disableButton: function(button) {
-                const el = document.getElementById(button);
+                const el = tracyDoc.getElementById(button);
                 if (el) {
                     el.setAttribute("disabled", true);
                     el.classList.add("disabledButton");
@@ -147,7 +147,7 @@ Object.assign(tracyConsole, {
             },
 
             enableButton: function(button) {
-                const el = document.getElementById(button);
+                const el = tracyDoc.getElementById(button);
                 if (el) {
                     el.removeAttribute("disabled");
                     el.classList.remove("disabledButton");
@@ -309,9 +309,9 @@ Object.assign(tracyConsole, {
                         existingTab = await this.dbGet('tabs', this.currentTabId);
                     }
 
-                    const name = document.querySelector('button[data-tab-id="'+this.currentTabId+'"] .button-label')?.textContent || 'Untitled';
+                    const name = tracyDoc.querySelector('button[data-tab-id="'+this.currentTabId+'"] .button-label')?.textContent || 'Untitled';
 
-                    const tabElements = Array.from(document.querySelectorAll('#tracyTabs button[data-tab-id]'));
+                    const tabElements = Array.from(tracyDoc.querySelectorAll('#tracyTabs button[data-tab-id]'));
                     const currentIndex = tabElements.findIndex(el => parseInt(el.dataset.tabId) === tracyConsole.currentTabId);
 
                     const tab = {
@@ -384,7 +384,7 @@ Object.assign(tracyConsole, {
                             if (!this.minSize) {
                                 this.minSize = this.lineHeight;
                             }
-                            this.split = Split(['#tracyConsoleCode', '#tracyConsoleResult'], {
+                            this.split = Split([tracyDoc.getElementById('tracyConsoleCode'), tracyDoc.getElementById('tracyConsoleResult')], {
                                 direction: 'vertical',
                                 cursor: 'row-resize',
                                 sizes: data.splitSizes,
@@ -439,8 +439,8 @@ Object.assign(tracyConsole, {
             },
 
             clearResults: async function() {
-                const resultsDiv = document.getElementById("tracyConsoleResult");
-                const statusDiv = document.getElementById("tracyConsoleStatus");
+                const resultsDiv = tracyDoc.getElementById("tracyConsoleResult");
+                const statusDiv = tracyDoc.getElementById("tracyConsoleStatus");
                 if (resultsDiv) resultsDiv.textContent = "";
                 if (statusDiv) statusDiv.textContent = "";
                 this._rawResultHtml = '';
@@ -460,9 +460,9 @@ Object.assign(tracyConsole, {
             },
 
             processTracyCode: async function() {
-                if(document.getElementById("runInjectButton")?.disabled) return;
+                if(tracyDoc.getElementById("runInjectButton")?.disabled) return;
                 const code = this.tce.getSelectedText() || this.tce.getValue();
-                const statusDiv = document.getElementById("tracyConsoleStatus");
+                const statusDiv = tracyDoc.getElementById("tracyConsoleStatus");
                 if (statusDiv) {
                     statusDiv.innerHTML = tracyTrusted.html("<span style='font-family: FontAwesome !important' class='fa fa-spinner fa-spin'></span> Processing");
                 }
@@ -485,7 +485,7 @@ Object.assign(tracyConsole, {
                     const result = await this.dbGet('snippets', 'selectedSnippet');
                     const snippetName = result?.value;
                     if (snippetName) {
-                        const statusDiv = document.getElementById("tracyConsoleStatus");
+                        const statusDiv = tracyDoc.getElementById("tracyConsoleStatus");
                         if (statusDiv) {
                             statusDiv.innerHTML = tracyTrusted.html("<span style='font-family: FontAwesome !important' class='fa fa-spinner fa-spin'></span> Processing");
                         }
@@ -503,7 +503,7 @@ Object.assign(tracyConsole, {
             tracyIncludeCode: function(when) {
                 when = when.value;
                 const params = {when: when, pid: tracyConsole.pid};
-                const icons = document.getElementsByClassName("consoleIconPath");
+                const icons = tracyDoc.getElementsByClassName("consoleIconPath");
                 let i = 0;
                 if (when === 'off') {
                     document.cookie = "tracyIncludeCode=; expires=Thu, 01 Jan 1970 00:00:01 GMT; path=/; SameSite=Strict";
@@ -511,7 +511,7 @@ Object.assign(tracyConsole, {
                         icons[i].style.fill = this.colorNormal;
                         i++;
                     }
-                    const runInjectButton = document.getElementById("runInjectButton");
+                    const runInjectButton = tracyDoc.getElementById("runInjectButton");
                     if (runInjectButton) runInjectButton.value = 'Run';
                 }
                 else {
@@ -523,7 +523,7 @@ Object.assign(tracyConsole, {
                         icons[i].style.fill = this.colorWarn;
                         i++;
                     }
-                    const runInjectButton = document.getElementById("runInjectButton");
+                    const runInjectButton = tracyDoc.getElementById("runInjectButton");
                     if (runInjectButton) runInjectButton.value = 'Inject';
                 }
                 this.tce.focus();
@@ -532,9 +532,9 @@ Object.assign(tracyConsole, {
             toggleSnippetsPane: function() {
                 if (this.getCookie('tracySnippetsPaneCollapsed') == 1) {
                     document.cookie = "tracySnippetsPaneCollapsed=; expires=Thu, 01 Jan 1970 00:00:01 GMT; path=/; SameSite=Strict";
-                    const mainContainer = document.getElementById("tracyConsoleMainContainer");
-                    const snippetPaneToggle = document.getElementById("snippetPaneToggle");
-                    const snippetsContainer = document.getElementById("tracySnippetsContainer");
+                    const mainContainer = tracyDoc.getElementById("tracyConsoleMainContainer");
+                    const snippetPaneToggle = tracyDoc.getElementById("snippetPaneToggle");
+                    const snippetsContainer = tracyDoc.getElementById("tracySnippetsContainer");
                     if (mainContainer) mainContainer.style.width = "calc(100% - 290px)";
                     if (snippetPaneToggle) snippetPaneToggle.style.right = "-290px";
                     if (snippetsContainer) snippetsContainer.classList.remove('tracyHidden');
@@ -544,9 +544,9 @@ Object.assign(tracyConsole, {
                     const expires = new Date();
                     expires.setMinutes(expires.getMinutes() + (10 * 365 * 24 * 60));
                     document.cookie = "tracySnippetsPaneCollapsed=1; expires="+expires.toGMTString()+"; path=/; SameSite=Strict";
-                    const mainContainer = document.getElementById("tracyConsoleMainContainer");
-                    const snippetPaneToggle = document.getElementById("snippetPaneToggle");
-                    const snippetsContainer = document.getElementById("tracySnippetsContainer");
+                    const mainContainer = tracyDoc.getElementById("tracyConsoleMainContainer");
+                    const snippetPaneToggle = tracyDoc.getElementById("snippetPaneToggle");
+                    const snippetsContainer = tracyDoc.getElementById("tracySnippetsContainer");
                     if (mainContainer) mainContainer.style.width = "100%";
                     if (snippetPaneToggle) snippetPaneToggle.style.right = "0";
                     if (snippetsContainer) snippetsContainer.classList.add('tracyHidden');
@@ -555,25 +555,25 @@ Object.assign(tracyConsole, {
             },
 
             toggleKeyboardShortcuts: function() {
-                const shortcutsDiv = document.getElementById("consoleKeyboardShortcuts");
+                const shortcutsDiv = tracyDoc.getElementById("consoleKeyboardShortcuts");
                 if (shortcutsDiv) shortcutsDiv.classList.toggle('tracyHidden');
             },
 
             toggleFullscreen: function() {
-                const tracyConsolePanel = document.getElementById('tracy-debug-panel-ProcessWire-ConsolePanel');
-                const consoleContainer = document.getElementById("tracyConsoleContainer");
+                const tracyConsolePanel = tracyDoc.getElementById('tracy-debug-panel-ProcessWire-ConsolePanel');
+                const consoleContainer = tracyDoc.getElementById("tracyConsoleContainer");
                 if (tracyConsolePanel && consoleContainer) {
                     if (!consoleContainer.classList.contains("maximizedConsole")) {
                         window.Tracy.Debug.panels["tracy-debug-panel-ProcessWire-ConsolePanel"].toFloat();
                         tracyConsolePanel.style.resize = 'none';
-                        if (this.isSafari()) {
+                        if (this.isSafari() && !window.Tracy.Debug.shadow) {
                             document.body.appendChild(tracyConsolePanel);
                         }
                     }
                     else {
                         tracyConsolePanel.style.resize = 'both';
-                        if (this.isSafari()) {
-                            document.getElementById("tracy-debug").appendChild(tracyConsolePanel);
+                        if (this.isSafari() && !window.Tracy.Debug.shadow) {
+                            tracyDoc.getElementById("tracy-debug").appendChild(tracyConsolePanel);
                         }
                     }
                     consoleContainer.classList.toggle("maximizedConsole");
@@ -639,7 +639,7 @@ Object.assign(tracyConsole, {
                     tracyConsole.setRunButtonEnabled(true);
                 }
                 if(!tabClosing && tabId !== null && tabId === tracyConsole.currentTabId) {
-                    var initialStatusDiv = document.getElementById("tracyConsoleStatus");
+                    var initialStatusDiv = tracyDoc.getElementById("tracyConsoleStatus");
                     if(initialStatusDiv) initialStatusDiv.innerHTML = tracyTrusted.html("<span style='font-family: FontAwesome !important' class='fa fa-spinner fa-spin'></span> Cancelling...");
                 }
                 if(tabId === null && !tracyConsole.runs[tracyConsole.currentTabId]) {
@@ -648,7 +648,7 @@ Object.assign(tracyConsole, {
                        cancel icon. Recover the UI instead of doing nothing, and still
                        send the server kill below in case the process is genuinely alive. */
                     tracyConsole.stopStatusTimer();
-                    var staleStatusDiv = document.getElementById("tracyConsoleStatus");
+                    var staleStatusDiv = tracyDoc.getElementById("tracyConsoleStatus");
                     if(staleStatusDiv) staleStatusDiv.textContent = "✘ Cancelled";
                     tracyConsole.setRunButtonEnabled(true);
                 }
@@ -674,7 +674,7 @@ Object.assign(tracyConsole, {
                             .catch(function(e) { console.warn('cancel output append failed:', e); });
                     }
                     if(!tabClosing && tabId !== null && tabId === tracyConsole.currentTabId) {
-                        var statusDiv = document.getElementById("tracyConsoleStatus");
+                        var statusDiv = tracyDoc.getElementById("tracyConsoleStatus");
                         if(statusDiv) statusDiv.textContent = killed ? "✘ Cancelled" : "✘ Cancelled (process may still be running)";
                     }
                 };
@@ -703,7 +703,7 @@ Object.assign(tracyConsole, {
                     if(cr.mainXhr) { try { cr.mainXhr.abort(); } catch(e) {} cr.mainXhr = null; }
                 }
                 tracyConsole.stopStatusTimer();
-                var statusDiv = document.getElementById("tracyConsoleStatus");
+                var statusDiv = tracyDoc.getElementById("tracyConsoleStatus");
                 if(statusDiv) statusDiv.innerHTML = tracyTrusted.html("<span style='font-family: FontAwesome !important' class='fa fa-spinner fa-spin'></span> Force-killing all runs...");
                 var xhr = new XMLHttpRequest();
                 xhr.onreadystatechange = function() {
@@ -838,9 +838,9 @@ Object.assign(tracyConsole, {
                                 }
                                 appendPromise = tracyConsole.appendResultToTab(tabId, resultHtml);
                                 if(tabId === tracyConsole.currentTabId) {
-                                    var resultElement = document.getElementById("tracyConsoleResult_"+resultId);
+                                    var resultElement = tracyDoc.getElementById("tracyConsoleResult_"+resultId);
                                     if(resultElement) resultElement.scrollIntoView();
-                                    var consolePanelEl = document.getElementById("tracy-debug-panel-ProcessWire-ConsolePanel");
+                                    var consolePanelEl = tracyDoc.getElementById("tracy-debug-panel-ProcessWire-ConsolePanel");
                                     if(consolePanelEl && !consolePanelEl.classList.contains("tracy-mode-float")) {
                                         window.Tracy.Debug.panels["tracy-debug-panel-ProcessWire-ConsolePanel"].toFloat();
                                     }
@@ -861,7 +861,7 @@ Object.assign(tracyConsole, {
                                it for any registered run, so it can be ticking here even
                                though pollForResults stopped it at delivery time */
                             tracyConsole.stopStatusTimer();
-                            var statusDiv = document.getElementById("tracyConsoleStatus");
+                            var statusDiv = tracyDoc.getElementById("tracyConsoleStatus");
                             if(statusDiv) statusDiv.textContent = status === 'error' ? "✘ Error" : "✔ Executed";
                         }
                         delete tracyConsole.runs[tabId];
@@ -890,10 +890,10 @@ Object.assign(tracyConsole, {
                DOM read before it can be persisted as if it were a completed
                result. */
             streamPreviewEl: function(runId) {
-                var resultsDiv = document.getElementById("tracyConsoleResult");
+                var resultsDiv = tracyDoc.getElementById("tracyConsoleResult");
                 if(!resultsDiv) return null;
                 var id = "tracyConsoleStream_" + runId;
-                var el = document.getElementById(id);
+                var el = tracyDoc.getElementById(id);
                 if(!el) {
                     el = document.createElement("div");
                     el.id = id;
@@ -905,7 +905,7 @@ Object.assign(tracyConsole, {
 
             removeStreamPreview: function(runId) {
                 if(!runId) return;
-                var el = document.getElementById("tracyConsoleStream_" + runId);
+                var el = tracyDoc.getElementById("tracyConsoleStream_" + runId);
                 if(el && el.parentNode) el.parentNode.removeChild(el);
             },
 
@@ -918,7 +918,7 @@ Object.assign(tracyConsole, {
                the call site), regardless of how many preview divs happen to
                be present. */
             currentResultHtml: function() {
-                var resultsDiv = document.getElementById("tracyConsoleResult");
+                var resultsDiv = tracyDoc.getElementById("tracyConsoleResult");
                 if(!resultsDiv) return "";
                 /* nothing to strip — skip the deep clone. This runs on every
                    debounced save, including throughout a streaming run. */
@@ -1011,20 +1011,20 @@ Object.assign(tracyConsole, {
             },
 
             setTabBadge: function(tabId, on) {
-                var btn = document.querySelector('button[data-tab-id="' + tabId + '"]');
+                var btn = tracyDoc.querySelector('button[data-tab-id="' + tabId + '"]');
                 if(!btn) return;
                 btn.classList.toggle("tracyTabHasNewResult", !!on);
             },
 
             setTabRunning: function(tabId, on) {
-                var btn = document.querySelector('button[data-tab-id="' + tabId + '"]');
+                var btn = tracyDoc.querySelector('button[data-tab-id="' + tabId + '"]');
                 if(!btn) return;
                 btn.classList.toggle("tracyTabRunning", !!on);
             },
 
             appendResultToTab: async function(tabId, html) {
                 tabId = Number(tabId);
-                var resultsDiv = tabId === this.currentTabId ? document.getElementById("tracyConsoleResult") : null;
+                var resultsDiv = tabId === this.currentTabId ? tracyDoc.getElementById("tracyConsoleResult") : null;
                 if(resultsDiv) {
                     this._rawResultHtml = (this._rawResultHtml || "") + html;
                     resultsDiv.insertAdjacentHTML("beforeend", tracyTrusted.html(html));
@@ -1064,7 +1064,7 @@ Object.assign(tracyConsole, {
             },
 
             setRunButtonEnabled: function(enabled) {
-                const btn = document.getElementById("runInjectButton");
+                const btn = tracyDoc.getElementById("runInjectButton");
                 if(!btn) return;
                 var hasLiveRun = !!(tracyConsole.runs[tracyConsole.currentTabId]);
                 var on = enabled && !hasLiveRun;
@@ -1090,7 +1090,7 @@ Object.assign(tracyConsole, {
                     var mins = Math.floor(elapsed / 60);
                     var secs = elapsed % 60;
                     var timeStr = mins > 0 ? mins + 'm ' + secs + 's' : secs + 's';
-                    var sd = document.getElementById("tracyConsoleStatus");
+                    var sd = tracyDoc.getElementById("tracyConsoleStatus");
                     if(sd) sd.innerHTML = tracyTrusted.html(tracyConsole.renderRunningStatus(run.runId, timeStr));
                 };
                 paint();
@@ -1288,7 +1288,7 @@ Object.assign(tracyConsole, {
                 tracyConsole.saveToIndexedDB().catch(function(e){ console.warn('save at launch failed:', e); });
 
                 /* calculate XHR timeout from server max_execution_time */
-                const container = document.getElementById("tracyConsoleContainer");
+                const container = tracyDoc.getElementById("tracyConsoleContainer");
                 const maxExecTime = container ? parseInt(container.getAttribute("data-max-execution-time") || "0", 10) : 0;
                 const xhrTimeout = maxExecTime > 0 ? Math.floor(maxExecTime * 0.8) * 1000 : 0;
 
@@ -1342,7 +1342,7 @@ Object.assign(tracyConsole, {
                             return;
                         }
                         if(originTabId === tracyConsole.currentTabId) {
-                            const statusDiv = document.getElementById("tracyConsoleStatus");
+                            const statusDiv = tracyDoc.getElementById("tracyConsoleStatus");
                             if (statusDiv) {
                                 statusDiv.textContent = "✔ " + (codeReturn ? "Executed" : "Injected @ " + JSON.parse(tracyConsole.getCookie('tracyIncludeCode').replace(/^[^|]*\|/, '')).when);
                             }
@@ -1373,9 +1373,9 @@ Object.assign(tracyConsole, {
                                 .catch(err => console.warn('Error updating tab result:', err));
 
                             if(originTabId === tracyConsole.currentTabId) {
-                                const resultElement = document.getElementById("tracyConsoleResult_"+resultId);
+                                const resultElement = tracyDoc.getElementById("tracyConsoleResult_"+resultId);
                                 if (resultElement) resultElement.scrollIntoView();
-                                const consolePanelEl = document.getElementById("tracy-debug-panel-ProcessWire-ConsolePanel");
+                                const consolePanelEl = tracyDoc.getElementById("tracy-debug-panel-ProcessWire-ConsolePanel");
                                 if (consolePanelEl && !consolePanelEl.classList.contains("tracy-mode-float")) {
                                     window.Tracy.Debug.panels["tracy-debug-panel-ProcessWire-ConsolePanel"].toFloat();
                                 }
@@ -1434,10 +1434,10 @@ Object.assign(tracyConsole, {
                     }, xhrTimeout);
                 }
 
-                const dbBackup = document.getElementById("dbBackup")?.checked || false;
-                const allowBluescreen = document.getElementById("allowBluescreen")?.checked || false;
-                const backupFilename = encodeURIComponent(document.getElementById("backupFilename")?.value || '');
-                const accessTemplateVars = !this.inAdmin ? document.getElementById("accessTemplateVars")?.checked || false : "false";
+                const dbBackup = tracyDoc.getElementById("dbBackup")?.checked || false;
+                const allowBluescreen = tracyDoc.getElementById("allowBluescreen")?.checked || false;
+                const backupFilename = encodeURIComponent(tracyDoc.getElementById("backupFilename")?.value || '');
+                const accessTemplateVars = !this.inAdmin ? tracyDoc.getElementById("accessTemplateVars")?.checked || false : "false";
 
                 xmlhttp.open("POST", tracyConsole.currentUrl, true);
                 xmlhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
@@ -1545,7 +1545,7 @@ Object.assign(tracyConsole, {
                     xmlhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
                     xmlhttp.setRequestHeader("X-Requested-With", "XMLHttpRequest");
                     if (deleteSnippet) {
-                        const snippetNameInput = document.getElementById("tracySnippetName");
+                        const snippetNameInput = tracyDoc.getElementById("tracySnippetName");
                         if (snippetNameInput) snippetNameInput.value = '';
                         xmlhttp.send("tracysnippets=1&csrfToken=" + encodeURIComponent(this.csrfToken) + "&snippetname=" + encodeURIComponent(tracySnippetName) + "&deletesnippet=1");
                     }
@@ -1559,7 +1559,7 @@ Object.assign(tracyConsole, {
 
             // Patch a single item in the snippet list DOM instead of rebuilding the entire list.
             patchSnippetList: function(name, record, isDelete) {
-                const ul = document.getElementById('snippetsList');
+                const ul = tracyDoc.getElementById('snippetsList');
                 if (!ul) {
                     // First render — fall back to full build.
                     this.rebuildSnippetList();
@@ -1568,14 +1568,14 @@ Object.assign(tracyConsole, {
 
                 if (isDelete) {
                     const id = this.makeIdFromTitle(name);
-                    const li = document.getElementById(id);
+                    const li = tracyDoc.getElementById(id);
                     if (li) li.remove();
                     return;
                 }
 
                 // Add or update
                 const existingId = this.makeIdFromTitle(name);
-                let li = document.getElementById(existingId);
+                let li = tracyDoc.getElementById(existingId);
                 if (li) {
                     // Update modified timestamp
                     li.dataset.modified = String(record.modified);
@@ -1591,7 +1591,7 @@ Object.assign(tracyConsole, {
                 if (!existingSnippets) {
                     existingSnippets = await this.getAllSnippets();
                 }
-                const tracySnippets = document.getElementById("tracySnippets");
+                const tracySnippets = tracyDoc.getElementById("tracySnippets");
                 if (!tracySnippets) {
                     console.warn('Element #tracySnippets not found');
                     return;
@@ -1674,16 +1674,16 @@ Object.assign(tracyConsole, {
             },
 
             saveSnippet: function() {
-                const tracySnippetName = document.getElementById("tracySnippetName")?.value || '';
+                const tracySnippetName = tracyDoc.getElementById("tracySnippetName")?.value || '';
                 if (tracySnippetName != "") {
                     this.modifyConsoleSnippets(tracySnippetName, this.tce.getValue());
                     this.disableButton("saveSnippet");
                     this.tce.focus();
-                    const tabButton = document.querySelector('button[data-tab-id="'+this.currentTabId+'"] .button-label');
+                    const tabButton = tracyDoc.querySelector('button[data-tab-id="'+this.currentTabId+'"] .button-label');
                     if (tabButton) {
                         tabButton.textContent = tracySnippetName;
                     }
-                    const unsavedChangesIndicator = document.querySelector('button[data-tab-id="'+this.currentTabId+'"] .unsaved-changes-indicator');
+                    const unsavedChangesIndicator = tracyDoc.querySelector('button[data-tab-id="'+this.currentTabId+'"] .unsaved-changes-indicator');
                     if (unsavedChangesIndicator) {
                         unsavedChangesIndicator.classList.remove('visible');
                     }
@@ -1691,16 +1691,16 @@ Object.assign(tracyConsole, {
                 }
                 else {
                     alert('You must enter a name to save a snippet!');
-                    const snippetNameInput = document.getElementById("tracySnippetName");
+                    const snippetNameInput = tracyDoc.getElementById("tracySnippetName");
                     if (snippetNameInput) snippetNameInput.focus();
                 }
             },
 
             setActiveSnippet: function(name) {
-                const item = document.getElementById(this.makeIdFromTitle(name));
+                const item = tracyDoc.getElementById(this.makeIdFromTitle(name));
                 if (!item) return;
-                if (document.querySelector(".activeSnippet")) {
-                    document.querySelector(".activeSnippet").classList.remove("activeSnippet");
+                if (tracyDoc.querySelector(".activeSnippet")) {
+                    tracyDoc.querySelector(".activeSnippet").classList.remove("activeSnippet");
                 }
                 item.classList.add("activeSnippet");
             },
@@ -1719,7 +1719,7 @@ Object.assign(tracyConsole, {
 
             sortUnorderedList: function(ul, sortDescending, type) {
                 if (typeof ul == "string") {
-                    ul = document.getElementById(ul);
+                    ul = tracyDoc.getElementById(ul);
                 }
                 if (!ul) return;
 
@@ -1796,7 +1796,7 @@ Object.assign(tracyConsole, {
                         let shouldReplaceCurrentTab = false;
                         if (!reload && existingTabs.length === 1) {
                             const currentTab = await this.getTabItem(this.currentTabId);
-                            const tabButton = document.querySelector('button[data-tab-id="'+this.currentTabId+'"] .button-label');
+                            const tabButton = tracyDoc.querySelector('button[data-tab-id="'+this.currentTabId+'"] .button-label');
                             const tabName = tabButton ? tabButton.textContent : '';
                             const isUntitled = tabName.match(/^Untitled-\d+$/);
                             const hasNoCode = !currentTab || !currentTab.code || currentTab.code.trim() === '';
@@ -1810,7 +1810,7 @@ Object.assign(tracyConsole, {
                             }
                             else if (shouldReplaceCurrentTab) {
                                 this.loadingSnippet = true;
-                                const tabButton = document.querySelector('button[data-tab-id="'+this.currentTabId+'"] .button-label');
+                                const tabButton = tracyDoc.querySelector('button[data-tab-id="'+this.currentTabId+'"] .button-label');
                                 if (tabButton) {
                                     tabButton.textContent = name;
                                 }
@@ -1825,18 +1825,18 @@ Object.assign(tracyConsole, {
                         // Persist selected snippet sentinel.
                         await this.dbPut('snippets', { name: 'selectedSnippet', value: name });
 
-                        const snippetNameInput = document.getElementById("tracySnippetName");
+                        const snippetNameInput = tracyDoc.getElementById("tracySnippetName");
                         if (snippetNameInput) snippetNameInput.value = name;
 
                         if (reload) {
-                            const tabButton = document.querySelector('button[data-tab-id="'+this.currentTabId+'"] .button-label');
+                            const tabButton = tracyDoc.querySelector('button[data-tab-id="'+this.currentTabId+'"] .button-label');
                             if (tabButton) tabButton.textContent = name;
                         }
 
                         this.enableButton("reloadSnippet");
                         this.disableButton("saveSnippet");
                         // explicitly clear the unsaved-changes indicator on the tab button.
-                        const activeTabButton = document.querySelector('button[data-tab-id="' + this.currentTabId + '"]');
+                        const activeTabButton = tracyDoc.querySelector('button[data-tab-id="' + this.currentTabId + '"]');
                         if (activeTabButton) {
                             activeTabButton.querySelector('.unsaved-changes-indicator')?.classList.remove('visible');
                             activeTabButton.querySelector('.close-button')?.classList.add('visible');
@@ -1849,7 +1849,7 @@ Object.assign(tracyConsole, {
             },
 
             scrollTabIntoView: function(tabId) {
-                const tabElement = document.querySelector('[data-tab-id="'+tabId+'"]');
+                const tabElement = tracyDoc.querySelector('[data-tab-id="'+tabId+'"]');
                 if (tabElement) {
                     tabElement.scrollIntoView({
                         behavior: "smooth",
@@ -1860,7 +1860,7 @@ Object.assign(tracyConsole, {
             },
 
             lockTabName: function() {
-                const tabButton = document.querySelector('button[data-tab-id="'+this.currentTabId+'"] .button-label');
+                const tabButton = tracyDoc.querySelector('button[data-tab-id="'+this.currentTabId+'"] .button-label');
                 if (tabButton) {
                     tabButton.classList.add("lockedTab");
                 }
@@ -1870,7 +1870,7 @@ Object.assign(tracyConsole, {
             // redundant read (the caller in the 'change' handler already has the tab).
             toggleSaveButton: async function(prefetchedTab) {
                 if (this.loadingSnippet) return;
-                const tabButton = document.querySelector('button[data-tab-id="' + this.currentTabId + '"]');
+                const tabButton = tracyDoc.querySelector('button[data-tab-id="' + this.currentTabId + '"]');
                 if (!tabButton) return;
 
                 const unsavedChangesIndicator = tabButton.querySelector('.unsaved-changes-indicator');
@@ -1988,7 +1988,7 @@ Object.assign(tracyConsole, {
                does. It is off for a new user, but someone who turns it on before a long
                script should not have to turn it on again after every reload. */
             updateStreamResultsState: function() {
-                var cb = document.getElementById("streamResults");
+                var cb = tracyDoc.getElementById("streamResults");
                 if(!cb) return;
                 if(cb.checked) {
                     var expires = new Date();
@@ -2002,13 +2002,13 @@ Object.assign(tracyConsole, {
             },
 
             streamResultsEnabled: function() {
-                var cb = document.getElementById("streamResults");
+                var cb = tracyDoc.getElementById("streamResults");
                 return !!(cb && cb.checked);
             },
 
             /* Persist the Run in CLI choice across page loads, like Stream results */
             updateRunCliState: function() {
-                var cb = document.getElementById("runCli");
+                var cb = tracyDoc.getElementById("runCli");
                 if(!cb) return;
                 if(cb.checked) {
                     var expires = new Date();
@@ -2022,13 +2022,13 @@ Object.assign(tracyConsole, {
             },
 
             runCliEnabled: function() {
-                var cb = document.getElementById("runCli");
+                var cb = tracyDoc.getElementById("runCli");
                 return !!(cb && cb.checked);
             },
 
             updateBackupState: function() {
-                const dbBackup = document.getElementById("dbBackup");
-                const backupFilename = document.getElementById("backupFilename");
+                const dbBackup = tracyDoc.getElementById("dbBackup");
+                const backupFilename = tracyDoc.getElementById("backupFilename");
                 if (dbBackup && backupFilename) {
                     if (!dbBackup.checked) {
                         backupFilename.value = '';
@@ -2060,7 +2060,7 @@ Object.assign(tracyConsole, {
                 this.scrollTabIntoView(tabId);
 
                 // Parallelise the two independent reads: tab data + snippet item.
-                const tabButton = document.querySelector('button[data-tab-id="'+tabId+'"] .button-label');
+                const tabButton = tracyDoc.querySelector('button[data-tab-id="'+tabId+'"] .button-label');
                 const snippetName = tabButton ? tabButton.textContent : null;
 
                 const [tab, snippet] = await Promise.all([
@@ -2073,14 +2073,14 @@ Object.assign(tracyConsole, {
                     this.setActiveSnippet(snippetName);
                     this.dbPut('snippets', { name: 'selectedSnippet', value: snippetName })
                         .catch(err => console.warn('Error saving selectedSnippet:', err));
-                    const snippetNameInput = document.getElementById("tracySnippetName");
+                    const snippetNameInput = tracyDoc.getElementById("tracySnippetName");
                     if (snippetNameInput) snippetNameInput.value = snippetName;
                     this.enableButton("reloadSnippet");
                 }
                 else {
-                    if (document.querySelector(".activeSnippet")) {
-                        document.querySelector(".activeSnippet").classList.remove("activeSnippet");
-                        const snippetNameInput = document.getElementById("tracySnippetName");
+                    if (tracyDoc.querySelector(".activeSnippet")) {
+                        tracyDoc.querySelector(".activeSnippet").classList.remove("activeSnippet");
+                        const snippetNameInput = tracyDoc.getElementById("tracySnippetName");
                         if (snippetNameInput) snippetNameInput.value = '';
                     }
                     this.dbDelete('snippets', 'selectedSnippet')
@@ -2091,7 +2091,7 @@ Object.assign(tracyConsole, {
                 if (!await this.loadHistory()) {
                     this.setEditorState(tab);
                 }
-                const resultsDiv = document.getElementById("tracyConsoleResult");
+                const resultsDiv = tracyDoc.getElementById("tracyConsoleResult");
                 if (resultsDiv) {
                     this._rawResultHtml = tab && tab.result ? tab.result : '';
                     resultsDiv.innerHTML = tracyTrusted.html(this._rawResultHtml);
@@ -2099,7 +2099,7 @@ Object.assign(tracyConsole, {
                     if (window.tracyEnsureConsoleCopyAll) window.tracyEnsureConsoleCopyAll();
                 }
                 this.setTabBadge(tabId, false);
-                var statusDiv = document.getElementById("tracyConsoleStatus");
+                var statusDiv = tracyDoc.getElementById("tracyConsoleStatus");
                 if(this.runs[tabId]) {
                     this.startStatusTimer(tabId);
                     /* the innerHTML repaint above discarded any preview div, and the
@@ -2150,12 +2150,12 @@ Object.assign(tracyConsole, {
                         name = 'Untitled-' + this.getNextTabNumber();
                     }
                     this.buildTab(tabId, name);
-                    const resultsDiv = document.getElementById("tracyConsoleResult");
+                    const resultsDiv = tracyDoc.getElementById("tracyConsoleResult");
                     if (resultsDiv) resultsDiv.textContent = '';
                     this._rawResultHtml = '';
 
                     // Persist the new tab skeleton to DB before switching to it.
-                    const tabElements = Array.from(document.querySelectorAll('#tracyTabs button[data-tab-id]'));
+                    const tabElements = Array.from(tracyDoc.querySelectorAll('#tracyTabs button[data-tab-id]'));
                     const currentIndex = tabElements.findIndex(el => parseInt(el.dataset.tabId) === tabId);
                     const newTab = {
                         id: tabId,
@@ -2270,7 +2270,7 @@ Object.assign(tracyConsole, {
             },
 
             getNextTabNumber: function() {
-                const existingLabels = Array.from(document.querySelectorAll('.button-label')).map(span => span.textContent.trim());
+                const existingLabels = Array.from(tracyDoc.querySelectorAll('.button-label')).map(span => span.textContent.trim());
                 const untitledPattern = /^Untitled-(\d+)$/;
                 let maxNumber = 0;
                 existingLabels.forEach(function(label) {
@@ -2302,7 +2302,7 @@ Object.assign(tracyConsole, {
             // updateTabOrder: update only the 'order' field on each tab record
             // that has actually changed position.
             updateTabOrder: async function() {
-                const tabElements = document.querySelectorAll('#tracyTabs button[data-tab-id]');
+                const tabElements = tracyDoc.querySelectorAll('#tracyTabs button[data-tab-id]');
                 const newTabOrder = Array.from(tabElements).map(tab => parseInt(tab.getAttribute('data-tab-id'), 10));
 
                 try {
@@ -2375,7 +2375,7 @@ Object.assign(tracyConsole, {
                     if (addTabHandler) this.addTabButton.removeEventListener('click', addTabHandler);
                     listenerMap.delete(this.addTabButton);
                 }
-                document.querySelectorAll('#tracyTabs button[data-tab-id]').forEach(function(tabButton) {
+                tracyDoc.querySelectorAll('#tracyTabs button[data-tab-id]').forEach(function(tabButton) {
                     const clickHandler = listenerMap.get(tabButton)?.click;
                     const closeBtn = tabButton.querySelector('.close-button');
                     const closeHandler = closeBtn ? listenerMap.get(closeBtn)?.click : null;
@@ -2386,7 +2386,7 @@ Object.assign(tracyConsole, {
                 });
 
                 // Remove delegated snippet list handler
-                const tracySnippets = document.getElementById("tracySnippets");
+                const tracySnippets = tracyDoc.getElementById("tracySnippets");
                 if (tracySnippets && tracySnippets._delegatedHandler) {
                     tracySnippets.removeEventListener('click', tracySnippets._delegatedHandler);
                     tracySnippets._delegatedHandler = null;
@@ -2399,17 +2399,17 @@ Object.assign(tracyConsole, {
                     this.tce.destroy();
                     this.tce = null;
                 }
-                const codeInput = document.getElementById("tracyConsoleCode")?.querySelector(".ace_text-input");
+                const codeInput = tracyDoc.getElementById("tracyConsoleCode")?.querySelector(".ace_text-input");
                 if (codeInput) {
                     const keydownHandler = listenerMap.get(codeInput)?.keydown;
                     if (keydownHandler) codeInput.removeEventListener('keydown', keydownHandler);
                     listenerMap.delete(codeInput);
                 }
-                const snippetNameInput = document.getElementById("tracySnippetName");
+                const snippetNameInput = tracyDoc.getElementById("tracySnippetName");
                 if (snippetNameInput) {
                     snippetNameInput.onkeyup = null;
                 }
-                const consolePanel = document.getElementById("tracy-debug-panel-ProcessWire-ConsolePanel");
+                const consolePanel = tracyDoc.getElementById("tracy-debug-panel-ProcessWire-ConsolePanel");
                 if (consolePanel && this.isSafari()) {
                     const mousemoveHandler = listenerMap.get(consolePanel)?.mousemove;
                     if (mousemoveHandler) consolePanel.removeEventListener('mousemove', mousemoveHandler);
@@ -2432,7 +2432,7 @@ Object.assign(tracyConsole, {
 
         tracyJSLoader.load(tracyConsole.aceUrl, function() {
             if (typeof ace !== "undefined") {
-                tracyConsole.tce = ace.edit("tracyConsoleEditor");
+                tracyConsole.tce = ace.edit(tracyDoc.getElementById("tracyConsoleEditor"));
                 tracyConsole.tce.container.style.lineHeight = tracyConsole.lineHeight + 'px';
                 tracyConsole.tce.setFontSize(tracyConsole.codeFontSize);
                 tracyConsole.tce.setShowPrintMargin(false);
@@ -2440,8 +2440,8 @@ Object.assign(tracyConsole, {
                 tracyConsole.tce.$blockScrolling = Infinity;
 
                 const initializeTabs = async function() {
-                    tracyConsole.tabsWrapper = document.getElementById('tracyTabsWrapper');
-                    tracyConsole.tabsContainer = document.getElementById("tracyTabs");
+                    tracyConsole.tabsWrapper = tracyDoc.getElementById('tracyTabsWrapper');
+                    tracyConsole.tabsContainer = tracyDoc.getElementById("tracyTabs");
 
                     if (tracyConsole.tabsWrapper && tracyConsole.tabsContainer) {
                         let resizeRafId = null;
@@ -2461,7 +2461,7 @@ Object.assign(tracyConsole, {
                         resizeObserver.observe(tracyConsole.tabsContainer);
                     }
 
-                    tracyConsole.addTabButton = document.getElementById("addTab");
+                    tracyConsole.addTabButton = tracyDoc.getElementById("addTab");
                     if (tracyConsole.addTabButton) {
                         const addTabHandler = () => tracyConsole.addNewTab();
                         tracyConsole.addTabButton.addEventListener("click", addTabHandler);
@@ -2469,7 +2469,7 @@ Object.assign(tracyConsole, {
                     }
 
                     // the status line's cancel link, delegated: a CSP without 'unsafe-inline' blocks inline handlers
-                    const consoleStatusDiv = document.getElementById("tracyConsoleStatus");
+                    const consoleStatusDiv = tracyDoc.getElementById("tracyConsoleStatus");
                     if (consoleStatusDiv) {
                         const cancelRunHandler = function(e) {
                             const link = e.target.closest('[data-cancel-run]');
@@ -2577,9 +2577,9 @@ Object.assign(tracyConsole, {
                                 const selectedSnippetRecord = await tracyConsole.dbGet('snippets', 'selectedSnippet');
                                 const selectedSnippet = selectedSnippetRecord?.value;
                                 if (selectedSnippet) {
-                                    const tracyConsoleSelectedSnippetEl = document.getElementById(tracyConsole.makeIdFromTitle(selectedSnippet));
+                                    const tracyConsoleSelectedSnippetEl = tracyDoc.getElementById(tracyConsole.makeIdFromTitle(selectedSnippet));
                                     if (tracyConsoleSelectedSnippetEl) {
-                                        document.getElementById("tracySnippetName").value = selectedSnippet;
+                                        tracyDoc.getElementById("tracySnippetName").value = selectedSnippet;
                                         tracyConsoleSelectedSnippetEl.classList.add("activeSnippet");
                                         tracyConsole.enableButton("reloadSnippet");
                                     }
@@ -2606,7 +2606,7 @@ Object.assign(tracyConsole, {
                 }).catch(err => console.warn('Error loading Split.js:', err));
 
                 tracyConsole.tce.on("beforeEndOperation", function() {
-                    const tabButton = document.querySelector('button[data-tab-id="' + tracyConsole.currentTabId + '"]');
+                    const tabButton = tracyDoc.querySelector('button[data-tab-id="' + tracyConsole.currentTabId + '"]');
                     const label = tabButton?.querySelector('.button-label');
                     let potentialTabName = tracyConsole.tce.session.getLine(0).substring(0, 20).trim();
                     let tabName = potentialTabName || (!label || label.textContent.length <= 1 ? 'Untitled-' + tracyConsole.getNextTabNumber() : label.textContent);
@@ -2640,6 +2640,7 @@ Object.assign(tracyConsole, {
                 tracyConsole.tce.setTheme("ace/theme/" + tracyConsole.aceTheme);
 
                 ace.config.loadModule('ace/ext/language_tools', function() {
+                    tracyJSLoader.shadowAcePopups();
                     tracyConsole.tce.setOptions({
                         enableBasicAutocompletion: true,
                         enableSnippets: true,
@@ -2721,18 +2722,18 @@ Object.assign(tracyConsole, {
 
                     const toggleFullscreenButton = document.createElement('div');
                     toggleFullscreenButton.innerHTML = tracyTrusted.html('<span class="fullscreenToggleButton" title="Toggle fullscreen">' + tracyConsole.maximizeSvg + '</span>');
-                    const aceGutter = document.getElementById("tracyConsoleContainer").querySelector('.ace_gutter');
+                    const aceGutter = tracyDoc.getElementById("tracyConsoleContainer").querySelector('.ace_gutter');
                     if (aceGutter) aceGutter.prepend(toggleFullscreenButton);
                     toggleFullscreenButton.querySelector('.fullscreenToggleButton').addEventListener('click', function() { tracyConsole.toggleFullscreen(); });
 
-                    const codeInput = document.getElementById("tracyConsoleCode").querySelector(".ace_text-input");
+                    const codeInput = tracyDoc.getElementById("tracyConsoleCode").querySelector(".ace_text-input");
                     if (codeInput) {
                         const keydownHandler = function(e) {
-                            if (document.getElementById("tracy-debug-panel-ProcessWire-ConsolePanel").classList.contains("tracy-focused")) {
+                            if (tracyDoc.getElementById("tracy-debug-panel-ProcessWire-ConsolePanel").classList.contains("tracy-focused")) {
 
                                 // --- Existing: Ctrl/Meta/Alt + Enter (no shift) → run code ---
                                 if (((e.keyCode == 10 || e.charCode == 10) || (e.keyCode == 13 || e.charCode == 13)) && (e.metaKey || e.ctrlKey || e.altKey) && !e.shiftKey) {
-                                    if(document.getElementById("runInjectButton")?.disabled) { e.preventDefault(); return; }
+                                    if(tracyDoc.getElementById("runInjectButton")?.disabled) { e.preventDefault(); return; }
                                     e.preventDefault();
                                     const runAfterClear = function() {
                                         if ((e.metaKey || e.ctrlKey) && e.altKey) {
@@ -2760,7 +2761,7 @@ Object.assign(tracyConsole, {
                                 if (e.shiftKey && !e.ctrlKey && !e.metaKey && ((e.keyCode == 13 || e.charCode == 13) || (e.keyCode == 8 || e.charCode == 8))) {
                                     var numLines = tracyConsole.tce.session.getLength();
                                     if (e.keyCode == 13 || e.charCode == 13) numLines++;
-                                    var containerHeight = document.getElementById('tracyConsoleContainer').offsetHeight;
+                                    var containerHeight = tracyDoc.getElementById('tracyConsoleContainer').offsetHeight;
                                     var collapsedCodePaneHeightPct = (tracyConsole.lineHeight + (tracyConsole.consoleGutterSize / 2)) / containerHeight * 100;
                                     var codeLinesHeight = (numLines * tracyConsole.lineHeight + (tracyConsole.consoleGutterSize / 2));
                                     var codeLinesHeightPct = codeLinesHeight / containerHeight * 100;
@@ -2772,7 +2773,7 @@ Object.assign(tracyConsole, {
                                 // --- From pasted code: Ctrl + Shift combos → pane manipulation ---
                                 if (e.ctrlKey && e.shiftKey) {
                                     e.preventDefault();
-                                    var containerHeight = document.getElementById('tracyConsoleContainer').offsetHeight;
+                                    var containerHeight = tracyDoc.getElementById('tracyConsoleContainer').offsetHeight;
                                     var collapsedCodePaneHeightPct = (tracyConsole.lineHeight + (tracyConsole.consoleGutterSize / 2)) / containerHeight * 100;
 
                                     // Ctrl+Shift+Enter → toggle fullscreen
@@ -2840,7 +2841,7 @@ Object.assign(tracyConsole, {
                         listenerMap.set(codeInput, { keydown: keydownHandler });
                     }
 
-                    const snippetNameInput = document.getElementById("tracySnippetName");
+                    const snippetNameInput = tracyDoc.getElementById("tracySnippetName");
                     if (snippetNameInput) {
                         const keyupHandler = function() {
                             tracyConsole.enableButton("saveSnippet");
@@ -2855,7 +2856,7 @@ Object.assign(tracyConsole, {
                     }
                 });
 
-                const elements = document.getElementsByClassName('gutter');
+                const elements = tracyDoc.getElementsByClassName('gutter');
                 while (elements.length > 1) {
                     elements[0].parentNode.removeChild(elements[0]);
                 }
@@ -2866,7 +2867,7 @@ Object.assign(tracyConsole, {
                     mutations.forEach(function(mutation) {
                         if (tracyConsole.split) {
                             (async function() {
-                                const containerHeight = document.getElementById('tracyConsoleContainer').offsetHeight;
+                                const containerHeight = tracyDoc.getElementById('tracyConsoleContainer').offsetHeight;
                                 let sizes = tracyConsole.split.getSizes();
                                 if (sizes[0] < 0 || sizes[1] < 0) {
                                     sizes = await tracyConsole.getSplits();
@@ -2896,7 +2897,7 @@ Object.assign(tracyConsole, {
                         }
                     });
                 });
-                const consolePanel = document.getElementById("tracy-debug-panel-ProcessWire-ConsolePanel");
+                const consolePanel = tracyDoc.getElementById("tracy-debug-panel-ProcessWire-ConsolePanel");
                 if (consolePanel) {
                     tracyConsole.observer.observe(consolePanel, config);
                     if (tracyConsole.isSafari()) {
@@ -2909,7 +2910,7 @@ Object.assign(tracyConsole, {
                 }
 
                 const resizeHandler = function(event) {
-                    if (document.getElementById("tracy-debug-panel-ProcessWire-ConsolePanel").classList.contains("tracy-focused")) {
+                    if (tracyDoc.getElementById("tracy-debug-panel-ProcessWire-ConsolePanel").classList.contains("tracy-focused")) {
                         tracyConsole.resizeAce();
                     }
                 };
@@ -2920,11 +2921,13 @@ Object.assign(tracyConsole, {
         });
 
         function loadFAIfNotAlreadyLoaded() {
-            if (!document.getElementById("fontAwesome")) {
+            if (!tracyDoc.getElementById("fontAwesome")) {
                 const link = document.createElement("link");
                 link.rel = "stylesheet";
                 link.href = "/wire/templates-admin/styles/font-awesome/css/font-awesome.min.css";
                 document.getElementsByTagName("head")[0].appendChild(link);
+                // the font has to be loaded in the page, its classes in the shadow root (Tracy 2.13+)
+                if (window.Tracy.Debug.shadow) window.Tracy.Debug.shadow.appendChild(link.cloneNode());
             }
         }
         loadFAIfNotAlreadyLoaded();
@@ -2935,36 +2938,36 @@ Object.assign(tracyConsole, {
         listenerMap.set(window, { ...currentWindowHandlers, beforeunload: unloadHandler });
 
         var el;
-        el = document.getElementById('tracyConsoleKeyboardShortcuts');
+        el = tracyDoc.getElementById('tracyConsoleKeyboardShortcuts');
         if(el) el.addEventListener('click', function() { tracyConsole.toggleKeyboardShortcuts(); });
-        el = document.getElementById('reloadSnippet');
+        el = tracyDoc.getElementById('reloadSnippet');
         if(el) el.addEventListener('click', function() { tracyConsole.reloadSnippet(); });
-        el = document.getElementById('historyBack');
+        el = tracyDoc.getElementById('historyBack');
         if(el) el.addEventListener('click', function() { tracyConsole.loadHistory('back'); });
-        el = document.getElementById('historyForward');
+        el = tracyDoc.getElementById('historyForward');
         if(el) el.addEventListener('click', function() { tracyConsole.loadHistory('forward'); });
-        el = document.getElementById('dbBackup');
+        el = tracyDoc.getElementById('dbBackup');
         if(el) el.addEventListener('click', function() { tracyConsole.updateBackupState(); });
-        el = document.getElementById('accessTemplateVars');
+        el = tracyDoc.getElementById('accessTemplateVars');
         if(el) el.addEventListener('click', function() { tracyConsole.tce.focus(); });
-        el = document.getElementById('streamResults');
+        el = tracyDoc.getElementById('streamResults');
         if(el) el.addEventListener('click', function() { tracyConsole.updateStreamResultsState(); });
-        el = document.getElementById('runCli');
+        el = tracyDoc.getElementById('runCli');
         if(el) el.addEventListener('click', function() { tracyConsole.updateRunCliState(); });
-        el = document.getElementById('tracyConsoleClearResults');
+        el = tracyDoc.getElementById('tracyConsoleClearResults');
         if(el) el.addEventListener('click', function() { tracyConsole.clearResults(); });
-        el = document.getElementById('tracyConsoleForceKillAll');
+        el = tracyDoc.getElementById('tracyConsoleForceKillAll');
         if(el) el.addEventListener('click', function() { tracyConsole.cancelAllRuns(); });
-        el = document.getElementById('tracyIncludeCodeSelect');
+        el = tracyDoc.getElementById('tracyIncludeCodeSelect');
         if(el) el.addEventListener('change', function() { tracyConsole.tracyIncludeCode(this); });
-        el = document.getElementById('runInjectButton');
+        el = tracyDoc.getElementById('runInjectButton');
         if(el) el.addEventListener('click', function() { tracyConsole.processTracyCode(); });
-        el = document.getElementById('snippetPaneToggle');
+        el = tracyDoc.getElementById('snippetPaneToggle');
         if(el) el.addEventListener('click', function() { tracyConsole.toggleSnippetsPane(); });
-        el = document.getElementById('tracySortAlpha');
+        el = tracyDoc.getElementById('tracySortAlpha');
         if(el) el.addEventListener('click', function(e) { e.preventDefault(); tracyConsole.sortList('alphabetical'); });
-        el = document.getElementById('tracySortChrono');
+        el = tracyDoc.getElementById('tracySortChrono');
         if(el) el.addEventListener('click', function(e) { e.preventDefault(); tracyConsole.sortList('chronological'); });
-        el = document.getElementById('saveSnippet');
+        el = tracyDoc.getElementById('saveSnippet');
         if(el) el.addEventListener('click', function() { tracyConsole.saveSnippet(); });
         tracyConsole.reattachActiveRuns();

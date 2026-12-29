@@ -52,7 +52,7 @@
     };
 
     function FilterBox(o) {
-        if (!o.target || !o.target.selector || !o.target.items || !document.querySelector(o.target.selector + " " + o.target.items)) {
+        if (!o.target || !o.target.selector || !o.target.items || !tracyDoc.querySelector(o.target.selector + " " + o.target.items)) {
             throw new Error("FilterBox: no items to filter");
         }
 
@@ -66,14 +66,14 @@
 
         var self = this,
             target = o.target.selector,
-            $target = document.querySelector(target),
+            $target = tracyDoc.querySelector(target),
             items = o.target.items,
             $items,
             dataSources = o.target.sources || ["*"],
-            $addTo = o.addTo && o.addTo.selector && document.querySelector(o.addTo.selector) ? document.querySelector(o.addTo.selector) : $target,
+            $addTo = o.addTo && o.addTo.selector && tracyDoc.querySelector(o.addTo.selector) ? tracyDoc.querySelector(o.addTo.selector) : $target,
             position = o.addTo && o.addTo.position ? o.addTo.position : "before",
             inputDelay = o.inputDelay >= 0 ? o.inputDelay : 300,
-            input = o.input && o.input.selector && document.querySelector(o.input.selector) ? o.input.selector : false,
+            input = o.input && o.input.selector && tracyDoc.querySelector(o.input.selector) ? o.input.selector : false,
             inputAttrs = o.input && o.input.attrs ? o.input.attrs : false,
             $input,
             wrapper = o.wrapper || false,
@@ -263,7 +263,7 @@
             if (observer) observer.disconnect();
 
             for (var k = 0; k < $displays.length; k++) removeEl($displays[k].el);
-            removeEl(document.getElementById(styleId));
+            removeEl(tracyDoc.getElementById(styleId));
 
             // only remove $input if it's added by FilterBox
             // wrapper is always removed
@@ -445,14 +445,14 @@
         }
 
         function setStyles(css) {
-            var s = document.getElementById(styleId);
+            var s = tracyDoc.getElementById(styleId);
 
             if (!s) {
                 s = document.createElement("style");
                 s.type = "text/css";
                 s.id = styleId;
                 s.appendChild(document.createTextNode(hlStyle));
-                document.querySelector("head").appendChild(s);
+                (window.Tracy && Tracy.Debug && Tracy.Debug.shadow || document.querySelector("head")).appendChild(s);
             }
 
             s.innerText = css + hlStyle + keyNavStyle + hiddenStyle;
@@ -498,8 +498,8 @@
         }
 
         function addMarkup() {
-            if (input && document.querySelector(input)) {
-                $input = document.querySelector(input);
+            if (input && tracyDoc.querySelector(input)) {
+                $input = tracyDoc.querySelector(input);
             } else {
                 $input = document.createElement("input");
                 $input.type = "text";
@@ -562,7 +562,7 @@
                 if (!displays.hasOwnProperty(k)) continue;
 
                 var d = displays[k],
-                    $addTo = d.addTo && d.addTo.selector ? document.querySelector(d.addTo.selector) : $target,
+                    $addTo = d.addTo && d.addTo.selector ? tracyDoc.querySelector(d.addTo.selector) : $target,
                     position = d.addTo && d.addTo.position || "before",
                     tag = d.tag || "div",
                     text = d.text || "",
@@ -815,7 +815,7 @@
                     $visibleItems = self.getVisibleItems(self.getVisibleSelector()),
                     total = $visibleItems.length,
                     $firstItem = self.getFirstVisibleItem(),
-                    $lastItem = $visibleItems.item(total - 1),
+                    $lastItem = $visibleItems[total - 1],
                     $nextItem = forwards ? $firstItem : $lastItem,
                     $selectedItem,
                     selectedIndex;
@@ -838,7 +838,7 @@
                 }
 
                 if ($selectedItem) {
-                    $nextItem = $visibleItems.item(selectedIndex + (forwards ? 1 : -1));
+                    $nextItem = $visibleItems[selectedIndex + (forwards ? 1 : -1)];
 
                     if (!$nextItem && loop) {
                         $nextItem = forwards ? $firstItem : $lastItem;
@@ -1004,7 +1004,7 @@
             selector = invert ? self.getHiddenSelector(v) : self.getVisibleSelector(v);
 
             try {
-                return document.querySelectorAll(selector).length;
+                return tracyDoc.querySelectorAll(selector).length;
             } catch (err) {
                 return 0;
             }
@@ -1027,7 +1027,7 @@
         self.getVisibleItems = function (v) {
             if (!v) return getItems();
 
-            return document.querySelectorAll(self.getVisibleSelector());
+            return tracyDoc.querySelectorAll(self.getVisibleSelector());
         };
 
         function getExtraFilterAttrsContent($item, extraFilterAttrs) {

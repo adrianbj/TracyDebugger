@@ -26,7 +26,7 @@ class TracyTogglerPanel extends BasePanel {
                     document.cookie = "tracyDisabled=1; expires=0; path=/";
                     location.reload();
                 }
-                document.getElementById("tracyTogglerSpan").addEventListener("click", function() { disableTracy(); });
+                tracyDoc.getElementById("tracyTogglerSpan").addEventListener("click", function() { disableTracy(); });
             </script>
             <span id="tracyTogglerSpan" style="cursor: pointer;" title="Disable Tracy" role="button" tabindex="0">
                 ' . TracyDebugger::accessibleTab($this->icon . (TracyDebugger::getDataValue('showPanelLabels') ? '&nbsp;Disable Tracy' : ''), 'Disable Tracy') . '

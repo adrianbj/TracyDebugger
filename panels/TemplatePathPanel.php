@@ -82,7 +82,7 @@ class TemplatePathPanel extends BasePanel {
         $out = '
         <script' . TracyDebugger::getNonceAttr() . '>
             function getTracyTemplatePath() {
-                var e = document.getElementById("tracyTemplatePath");
+                var e = tracyDoc.getElementById("tracyTemplatePath");
                 return "'.wire("page")->template->name.'|"+e.options[e.selectedIndex].value;
             }
 
@@ -132,13 +132,13 @@ class TemplatePathPanel extends BasePanel {
             }
 
             var el;
-            el = document.getElementById("tracyTemplatePathOnce");
+            el = tracyDoc.getElementById("tracyTemplatePathOnce");
             if(el) el.addEventListener("click", function() { changeTemplatePath("Once"); });
-            el = document.getElementById("tracyTemplatePathSticky");
+            el = tracyDoc.getElementById("tracyTemplatePathSticky");
             if(el) el.addEventListener("click", function() { changeTemplatePath("Sticky"); });
-            el = document.getElementById("tracyTemplatePathReset");
+            el = tracyDoc.getElementById("tracyTemplatePathReset");
             if(el) el.addEventListener("click", function() { resetTemplatePath(); });
-            el = document.getElementById("tracyTemplatePathResetAll");
+            el = tracyDoc.getElementById("tracyTemplatePathResetAll");
             if(el) el.addEventListener("click", function() { resetAllTemplatePaths(); });
         </script>
         ';

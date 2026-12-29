@@ -34,14 +34,14 @@
 
 function init_php_file_tree(linkedFilePath) {
 
-	if (!document.getElementsByTagName || !document.getElementById("tracyFoldersFiles")) return;
-	var treeEl = document.getElementById("tracyFoldersFiles");
+	if (!document.getElementsByTagName || !tracyDoc.getElementById("tracyFoldersFiles")) return;
+	var treeEl = tracyDoc.getElementById("tracyFoldersFiles");
 	var els = treeEl.querySelectorAll(".active");
 	[].forEach.call(els, function (el) {
 		el.classList.remove("active");
 	});
 	var path = '';
-	var aMenus = document.getElementById("tracyFoldersFiles").getElementsByTagName("LI");
+	var aMenus = tracyDoc.getElementById("tracyFoldersFiles").getElementsByTagName("LI");
 	for (var i = 0; i < aMenus.length; i++) {
 		var parentOpen = false;
 		var mclass = aMenus[i].className;
@@ -74,7 +74,7 @@ function init_php_file_tree(linkedFilePath) {
 
 					submenu[j].className = (mclass.indexOf("open") > -1) ? "open" : "closed";
 
-					if(document.getElementById('panelTitleFilePath').innerHTML.indexOf(submenu[j].text) > -1) {
+					if(tracyDoc.getElementById('panelTitleFilePath').innerHTML.indexOf(submenu[j].text) > -1) {
 						submenu[j].className = "open";
 						parentOpen = true;
 					}
@@ -100,15 +100,15 @@ function init_php_file_tree(linkedFilePath) {
 					var parser = document.createElement('a');
 					var queryStr = items[j].href.split('?')[1];
 					var currentFilePath = decodeURI(queryStr.replace('f=','').replace('&l=1',''));
-					var fePanelEl = document.getElementById("tracy-debug-panel-ProcessWire-FileEditorPanel");
+					var fePanelEl = tracyDoc.getElementById("tracy-debug-panel-ProcessWire-FileEditorPanel");
 					var titleContent = fePanelEl ? (fePanelEl.querySelector("#panelTitleFilePath") || {}).innerHTML : "";
 					if(titleContent.replace(/^\//, '') == currentFilePath || (linkedFilePath || '').replace(/^\//, '') == currentFilePath) {
 						treeEl.querySelectorAll(".active").forEach(function (el) {
 							el.classList.remove("active");
 						});
 						items[j].classList.add("active");
-						if(document.getElementById("tfe_recently_opened")) {
-							document.getElementById("tfe_recently_opened").value = currentFilePath;
+						if(tracyDoc.getElementById("tfe_recently_opened")) {
+							tracyDoc.getElementById("tfe_recently_opened").value = currentFilePath;
 						}
 					}
 				}

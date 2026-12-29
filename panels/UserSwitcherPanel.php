@@ -112,11 +112,11 @@ HTML;
                     </select>
                 </p>
                 <script' . TracyDebugger::getNonceAttr() . '>
-                    var userSwitcherEl = document.getElementById("userSwitcher");
-                    var panelEl = document.getElementById("tracy-debug-panel-ProcessWire-UserSwitcherPanel");
+                    var userSwitcherEl = tracyDoc.getElementById("userSwitcher");
+                    var panelEl = tracyDoc.getElementById("tracy-debug-panel-ProcessWire-UserSwitcherPanel");
                     if(userSwitcherEl && panelEl) {
                         (new MutationObserver(() => {
-                            userSwitcherEl.setAttribute("style","width:100% !important; min-height:105px !important; height:" + (document.getElementById("user-switcher-wrapper").clientHeight - 175) + "px !important");
+                            userSwitcherEl.setAttribute("style","width:100% !important; min-height:105px !important; height:" + (tracyDoc.getElementById("user-switcher-wrapper").clientHeight - 175) + "px !important");
                         })).observe(panelEl, { attributes: true, attributeFilter: ["style"] });
                         userSwitcherEl.addEventListener("change", function() { this.form.submit(); });
                     }
@@ -135,8 +135,8 @@ HTML;
             if(TracyDebugger::$allowedSuperuser || $remainingSessionLength > 0) {
                 $out .= '
                 <script' . TracyDebugger::getNonceAttr() . '>
-                    var selectElement = document.querySelector("#userSwitcherPanel");
-                    var userElement = document.querySelector("#user_'.$this->wire('user')->id.'");
+                    var selectElement = tracyDoc.querySelector("#userSwitcherPanel");
+                    var userElement = tracyDoc.querySelector("#user_'.$this->wire('user')->id.'");
                     if(selectElement && userElement) selectElement.scrollTop = userElement.offsetTop - selectElement.offsetTop;
                 </script>';
             }

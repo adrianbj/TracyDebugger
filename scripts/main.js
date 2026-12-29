@@ -1,3 +1,28 @@
+// Tracy 2.13+ renders the bar and its panels in a shadow root, which document.getElementById() etc don't search, and
+// where a listener on document gets the <tracy-bar> element as e.target. tracyDoc looks in the shadow root and then in
+// the page; tracyTarget() returns the element the event really happened on. With older cores there is no shadow root,
+// so tracyDoc is just document.
+window.tracyDoc = !(window.Tracy && Tracy.adoptStyleSheets) ? document : (function() {
+    function all(selector) {
+        var found = Tracy.Debug.shadow ? Array.from(Tracy.Debug.shadow.querySelectorAll(selector)) : [];
+        return found.concat(Array.from(document.querySelectorAll(selector)));
+    }
+    return {
+        getElementById: function(id) {
+            return (Tracy.Debug.shadow && Tracy.Debug.shadow.getElementById(id)) || document.getElementById(id);
+        },
+        querySelector: function(selector) {
+            return (Tracy.Debug.shadow && Tracy.Debug.shadow.querySelector(selector)) || document.querySelector(selector);
+        },
+        querySelectorAll: all,
+        getElementsByClassName: function(name) { return all('.' + CSS.escape(name)); },
+        getElementsByName: function(name) { return all('[name="' + CSS.escape(name) + '"]'); }
+    };
+})();
+window.tracyTarget = function(e) {
+    return (e.composedPath && e.composedPath()[0]) || e.target;
+};
+
 // Pages that enforce Trusted Types (require-trusted-types-for 'script') refuse plain strings at innerHTML, script
 // text, and script URLs. TracyDebugger's own markup goes through Tracy's 'tracy' policy where the bundled core has
 // one, and stays a plain string otherwise.
@@ -16,6 +41,27 @@ if(window.Tracy && Tracy.DebugPanel) {
     };
 }
 
+// Tracy 2.13+ shows the bar and its panels together as a popover, in the browser's top layer, which covers everything
+// in the page whatever its z-index. That's right for the bar, but panels would cover eg. the admin's dropdown menus, so
+// make only the bar a popover and let the "Starting z-index for panels" setting decide what the panels cover.
+if(window.Tracy && Tracy.Debug && Tracy.adoptStyleSheets) {
+    (function() {
+        var init = Tracy.Debug.init;
+        Tracy.Debug.init = function() {
+            var result = init.apply(this, arguments);
+            var host = Tracy.Debug.host;
+            var bar = Tracy.Debug.bar && Tracy.Debug.bar.elem;
+            if(host && bar && host.popover) {
+                // this also takes the element out of the top layer; Tracy's inline display: block keeps it visible
+                host.removeAttribute('popover');
+                bar.popover = 'manual';
+                bar.showPopover();
+            }
+            return result;
+        };
+    })();
+}
+
 // Overlay scrollbars (hidden or thin until hovered, eg. macOS, or Chrome/Firefox overlay scrollbars) take no layout
 // width, so a bar pinned to the right edge ends up underneath the page's vertical scrollbar. Flag that case on <html>
 // so the bar's position CSS can keep it clear of the scrollbar.
@@ -26,19 +72,22 @@ if(window.Tracy && Tracy.DebugPanel) {
         var overlay = overflowY !== 'hidden' && overflowY !== 'clip' &&
             de.scrollHeight > de.clientHeight && window.innerWidth - de.clientWidth <= 1;
         de.classList.toggle('tracy-overlay-scrollbar', overlay);
+        // CSS in the shadow root can't see <html>
+        if(window.Tracy && Tracy.Debug && Tracy.Debug.host) Tracy.Debug.host.classList.toggle('tracy-overlay-scrollbar', overlay);
     }
     update();
     window.addEventListener('resize', update);
     window.addEventListener('load', update);
+    window.tracyDebuggerUpdateScrollbar = update;
     if(window.ResizeObserver && document.body) new ResizeObserver(update).observe(document.body);
 })();
 
-// Panel markup can contain <style> elements without a nonce, and Tracy inserts it with innerHTML,
+// Panel markup can contain <style> elements without a nonce, and Tracy before 2.12.4 inserts it with innerHTML,
 // so a CSP without 'unsafe-inline' blocks them. Add the bar script's nonce to them before Tracy
 // inserts the markup: the initial panels, AJAX and redirect bars, and lazily loaded panels.
 (function() {
     var nonce = document.currentScript && (document.currentScript.nonce || document.currentScript.getAttribute('nonce'));
-    if(!nonce || !window.Tracy || !Tracy.Debug || !Tracy.DebugPanel) return;
+    if(!nonce || !window.Tracy || !Tracy.Debug || !Tracy.DebugPanel || Tracy.createFragment) return;
 
     function addNonces(html) {
         if(typeof html !== 'string' || html.indexOf('<style') === -1) return html;
@@ -89,7 +138,7 @@ if(window.Tracy && Tracy.DebugPanel) {
     var panelCallbacks = {};
 
     window.tracyDebuggerOnBar = function(fn) {
-        if(document.getElementById('tracy-debug-bar')) fn();
+        if(tracyDoc.getElementById('tracy-debug-bar')) fn();
         else barCallbacks.push(fn);
     };
 
@@ -106,7 +155,7 @@ if(window.Tracy && Tracy.DebugPanel) {
             return debugInit.apply(this, arguments);
         }
         finally {
-            if(document.getElementById('tracy-debug-bar')) barCallbacks.splice(0).forEach(function(fn) { fn(); });
+            if(tracyDoc.getElementById('tracy-debug-bar')) barCallbacks.splice(0).forEach(function(fn) { fn(); });
         }
     };
 
@@ -123,12 +172,14 @@ if(window.Tracy && Tracy.DebugPanel) {
 })();
 
 // Tracy's reset.css clears color and background on every hovered element in the bar, panels and
-// BlueScreen ("tracy-div:not(a b) *:hover"), which beats many of our panel styles and the Ace
+// BlueScreen ("tracy-div:not(a b) *:hover") before 2.13, which beats many of our panel styles and the Ace
 // editor theme (its background turns transparent while hovered). Narrow it to the direct children
 // of tracy-div in each Tracy stylesheet, including those an AJAX BlueScreen adds later. A <style>
 // that is moved in the document gets a new stylesheet built from its text, which undoes the change,
 // so it's made again whenever <head>'s children change (an admin theme can reorder them).
 (function() {
+    if(window.Tracy && Tracy.adoptStyleSheets) return;
+
     function narrowHoverReset() {
         document.querySelectorAll('style.tracy-debug').forEach(function(style) {
             if(!style.sheet) return;
@@ -241,7 +292,7 @@ if(window.Tracy && Tracy.DebugPanel) {
 })();
 
 function tracyResizePanel(panel) {
-    panel = document.getElementById("tracy-debug-panel-ProcessWire-" + panel);
+    panel = tracyDoc.getElementById("tracy-debug-panel-ProcessWire-" + panel);
     var tracyPanel = window.Tracy.Debug.panels[panel.id];
     tracyPanel.elem.classList.add('tracy-panel-resized');
     tracyPanel.elem.dataset.tracyContent = true; // hack to satisy condition in Tracy's restorePosition() method
@@ -272,7 +323,7 @@ function tracyClosePanel(panel) {
 // button has, so Enter or Space fires their click handlers.
 document.addEventListener('keydown', function(e) {
     if(e.key !== 'Enter' && e.key !== ' ') return;
-    var el = e.target;
+    var el = tracyTarget(e);
     if(!el || !el.matches || !el.matches('#tracy-debug [role="button"]:not(a):not(button)')) return;
     e.preventDefault();
     el.click();
@@ -280,43 +331,46 @@ document.addEventListener('keydown', function(e) {
 
 // Delegated listeners for data-attribute-driven actions (replaces inline handlers)
 document.addEventListener('click', function(e) {
-    var el = e.target.closest('[data-tracy-resize]');
+    var target = tracyTarget(e);
+    if(!target.closest) return;
+    var el = target.closest('[data-tracy-resize]');
     if(el) {
         e.preventDefault();
         tracyResizePanel(el.getAttribute('data-tracy-resize'));
         return;
     }
-    el = e.target.closest('[data-tracy-close]');
+    el = target.closest('[data-tracy-close]');
     if(el) {
         tracyClosePanel(el.getAttribute('data-tracy-close'));
         return;
     }
-    el = e.target.closest('[data-tracy-filterbox-clear]');
+    el = target.closest('[data-tracy-filterbox-clear]');
     if(el) {
         var input = el.parentElement.querySelector('input');
         input.getFilterBox().clearFilterBox();
         input.focus();
         return;
     }
-    el = e.target.closest('[data-dumps-toggle]');
+    el = target.closest('[data-dumps-toggle]');
     if(el) {
         tracyDumpsToggler(el, el.getAttribute('data-dumps-toggle') === 'expand');
         return;
     }
-    el = e.target.closest('[data-dump-type]');
+    el = target.closest('[data-dump-type]');
     if(el) {
         e.preventDefault();
         toggleDumpType(el, el.getAttribute('data-dump-type'), el.getAttribute('data-dump-class-ext'));
         return;
     }
-    el = e.target.closest('[data-raw-file-editor-code]');
+    el = target.closest('[data-raw-file-editor-code]');
     if(el && typeof tracyFileEditor !== 'undefined') {
         tracyFileEditor.getRawFileEditorCode();
         return;
     }
 }, true);
 
-document.addEventListener('submit', function(e) {
+// a submit event doesn't leave the shadow root, so it needs a listener there
+function tracyConfirmSubmit(e) {
     if(!e.target.closest || !e.target.closest('.tracy-panel')) return;
     var confirm_msg = e.target.getAttribute('data-confirm');
     if(confirm_msg) {
@@ -324,13 +378,23 @@ document.addEventListener('submit', function(e) {
             e.preventDefault();
         }
     }
+}
+document.addEventListener('submit', tracyConfirmSubmit);
+window.tracyDebuggerOnBar(function() {
+    if(!Tracy.Debug.shadow) return;
+    Tracy.Debug.shadow.addEventListener('submit', tracyConfirmSubmit);
+    // Tracy 2.13+ captures the pointer on a panel's <h1> to drag it, which sends clicks on anything inside to the <h1>
+    Tracy.Debug.shadow.addEventListener('pointerdown', function(e) {
+        if(e.target.closest('h1 a, h1 button, h1 input, h1 select, h1 [role="button"]')) e.stopPropagation();
+    }, true);
+    window.tracyDebuggerUpdateScrollbar();
 });
 
 // panel rollup thanks to @tpr / @rolandtoth
 // jQuery .on() equivalent
 var filterEventHandler = function (selector, callback) {
     return (!callback || !callback.call) ? null : function (e) {
-        var target = e.target || e.srcElement || null;
+        var target = tracyTarget(e);
         while (target && target.parentElement && target.parentElement.querySelectorAll) {
             var elms = target.parentElement.querySelectorAll(selector);
             for (var i = 0; i < elms.length; i++) {
@@ -357,7 +421,7 @@ document.addEventListener("mouseup", filterEventHandler(".tracy-panel.tracy-mode
 
 // hide rolled up panels to allow Tracy to save their position correctly
 window.addEventListener("beforeunload", function () {
-    var $rollupPanels = document.querySelectorAll(".tracy-mode-rollup");
+    var $rollupPanels = tracyDoc.querySelectorAll(".tracy-mode-rollup");
 
     if($rollupPanels.length) {
         for(var i = 0; i < $rollupPanels.length; i++) {
@@ -368,18 +432,18 @@ window.addEventListener("beforeunload", function () {
  });
 
 var toggleDumpType = function(el, type, classExt) {
-    var dumpTabs = document.getElementsByClassName('tracyDumpTabs_' + classExt);
+    var dumpTabs = tracyDoc.getElementsByClassName('tracyDumpTabs_' + classExt);
     [].forEach.call(dumpTabs, function (tab) {
-        var tabContentEl = document.getElementById(tab.id);
+        var tabContentEl = tracyDoc.getElementById(tab.id);
         var toggleableParent = tabContentEl.querySelector('.tracy-toggle');
         if(tab.id.indexOf(type) === -1) {
             if(toggleableParent) window.Tracy.Toggle.toggle(toggleableParent, false);
-            document.getElementById(tab.id.replace('_', 'Tab_')).classList.remove('active');
+            tracyDoc.getElementById(tab.id.replace('_', 'Tab_')).classList.remove('active');
             tabContentEl.style.display = "none";
         }
         else {
             if(toggleableParent) window.Tracy.Toggle.toggle(toggleableParent);
-            document.getElementById(tab.id.replace('_', 'Tab_')).classList.add('active');
+            tracyDoc.getElementById(tab.id.replace('_', 'Tab_')).classList.add('active');
             tabContentEl.style.display = "block";
         }
     });
@@ -440,7 +504,7 @@ function tracyDumpsToggler(el, show) {
     }
 
     function tracyInlineSources() {
-        var all = document.querySelectorAll('[data-tracy-md-source]');
+        var all = tracyDoc.querySelectorAll('[data-tracy-md-source]');
         var out = [];
         for(var i = 0; i < all.length; i++) {
             if(tracyIsInlineSource(all[i])) out.push(all[i]);
@@ -451,7 +515,7 @@ function tracyDumpsToggler(el, show) {
     function tracyScopeSources(btn) {
         if(btn.hasAttribute('data-tracy-page-dumps')) return tracyInlineSources();
         var panel = btn.closest('.tracy-panel');
-        var root = panel || document;
+        var root = panel || tracyDoc;
         return Array.prototype.slice.call(root.querySelectorAll('[data-tracy-md-source]'));
     }
 
@@ -486,7 +550,9 @@ function tracyDumpsToggler(el, show) {
     }
 
     document.addEventListener('click', function(e) {
-        var allBtn = e.target.closest && e.target.closest('[data-tracy-md-copy-all]');
+        var target = tracyTarget(e);
+        if(!target.closest) return;
+        var allBtn = target.closest('[data-tracy-md-copy-all]');
         if(allBtn) {
             e.preventDefault();
             e.stopPropagation();
@@ -495,7 +561,7 @@ function tracyDumpsToggler(el, show) {
             tracyMdDoCopy(allBtn, md);
             return;
         }
-        var btn = e.target.closest && e.target.closest('[data-tracy-md-copy]');
+        var btn = target.closest('[data-tracy-md-copy]');
         if(!btn) return;
         e.preventDefault();
         e.stopPropagation();
@@ -519,7 +585,7 @@ function tracyDumpsToggler(el, show) {
     function tracyInstallPageCopyAll() {
         var inline = tracyInlineSources();
         if(inline.length < 2) return;
-        if(document.querySelector('[data-tracy-md-copy-all][data-tracy-page-dumps]')) return;
+        if(tracyDoc.querySelector('[data-tracy-md-copy-all][data-tracy-page-dumps]')) return;
         var last = inline[inline.length - 1];
         var block = last.closest('.tracy-inner') || last.closest('.tracy-DumpPanel') || last;
         if(!block || !block.parentNode) return;
@@ -527,18 +593,15 @@ function tracyDumpsToggler(el, show) {
     }
 
     function tracyInstallConsoleCopyAll() {
-        var rd = document.getElementById('tracyConsoleResult');
+        var rd = tracyDoc.getElementById('tracyConsoleResult');
         if(rd) {
             tracyAttachConsoleCopyAll(rd);
             return;
         }
-        var watcher = new MutationObserver(function() {
-            var found = document.getElementById('tracyConsoleResult');
-            if(!found) return;
-            watcher.disconnect();
-            tracyAttachConsoleCopyAll(found);
+        window.tracyDebuggerOnPanelInit('tracy-debug-panel-ProcessWire-ConsolePanel', function() {
+            var found = tracyDoc.getElementById('tracyConsoleResult');
+            if(found) tracyAttachConsoleCopyAll(found);
         });
-        watcher.observe(document.documentElement, { childList: true, subtree: true });
     }
 
     // A node is console "chrome" (not user-echoed output): a dump/error block
@@ -612,7 +675,7 @@ function tracyDumpsToggler(el, show) {
     }
 
     function tracyEnsureConsoleCopyAll() {
-        var rd = document.getElementById('tracyConsoleResult');
+        var rd = tracyDoc.getElementById('tracyConsoleResult');
         if(!rd) return;
         tracyWrapConsoleEchoes(rd);
         var existing = rd.querySelector('.tracy-md-copy-all-console');
@@ -659,7 +722,7 @@ document.addEventListener("click", filterEventHandler(".comment", function (e) {
 document.addEventListener("keydown", function(e) {
     if(e.altKey && (e.keyCode==70||e.charCode==70)) {
         e.preventDefault();
-        var focusedPanel = document.querySelector(".tracy-focused");
+        var focusedPanel = tracyDoc.querySelector(".tracy-focused");
         if(focusedPanel) {
             focusedPanel.querySelector("[id$='FilterBoxWrap']").querySelector("input").focus();
         }
@@ -729,7 +792,7 @@ var getParentsUntil = function (elem, parent, filter) {
     var parents = [];
 
     // Get matching parent elements
-    while (elem && elem !== document) {
+    while (elem && elem.matches) {
         // If there's a parent and the element matches, break
         if (parent) {
             if (elem.matches(parent)) break;

@@ -70,18 +70,18 @@ class DumpsRecorderPanel extends BasePanel {
             function clearRecorderDumps() {
                 document.cookie = "tracyClearDumpsRecorderItems=true;expires=0;path=/";
 
-                var elements = document.getElementsByClassName("dumpsrecorder-items");
+                var elements = tracyDoc.getElementsByClassName("dumpsrecorder-items");
                 while(elements.length > 0) {
                     elements[0].parentNode.removeChild(elements[0]);
                 }
-                var icons = document.getElementsByClassName("dumpsRecorderIconPath");
+                var icons = tracyDoc.getElementsByClassName("dumpsRecorderIconPath");
                 i=0;
                 while(i < icons.length) {
                     icons[i].style.fill="'.TracyDebugger::COLOR_NORMAL.'";
                     i++;
                 }
 
-                var dumpsRecorderCounts = document.getElementsByClassName("dumpsRecorderCount");
+                var dumpsRecorderCounts = tracyDoc.getElementsByClassName("dumpsRecorderCount");
                 i=0;
                 while(i < dumpsRecorderCounts.length) {
                     dumpsRecorderCounts[i].textContent="";
@@ -92,7 +92,7 @@ class DumpsRecorderPanel extends BasePanel {
 
             }
 
-            var clearBtn = document.getElementById("clearRecorderDumpsBtn");
+            var clearBtn = tracyDoc.getElementById("clearRecorderDumpsBtn");
             if(clearBtn) clearBtn.addEventListener("click", function() { clearRecorderDumps(); });
         </script>
 

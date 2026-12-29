@@ -74,10 +74,10 @@ class ProcesswireInfoPanel extends BasePanel {
             <script{$nonceAttr}>
 
                 function tracyClearGoToPageID(matchStatus) {
-                    document.getElementById("idGoToView").removeAttribute("href");
-                    document.getElementById("idGoToEdit").removeAttribute("href");
-                    document.getElementById("idGoToOpen").removeAttribute("href");
-                    var pd = document.getElementById("pageDetails");
+                    tracyDoc.getElementById("idGoToView").removeAttribute("href");
+                    tracyDoc.getElementById("idGoToEdit").removeAttribute("href");
+                    tracyDoc.getElementById("idGoToOpen").removeAttribute("href");
+                    var pd = tracyDoc.getElementById("pageDetails");
                     while(pd.firstChild) pd.removeChild(pd.firstChild);
                     if(matchStatus === "spinner") {
                         var spinner = document.createElement("span");
@@ -90,7 +90,7 @@ class ProcesswireInfoPanel extends BasePanel {
                 }
 
                 function tracyRenderPageDetails(pageDetails) {
-                    var pd = document.getElementById("pageDetails");
+                    var pd = tracyDoc.getElementById("pageDetails");
                     while(pd.firstChild) pd.removeChild(pd.firstChild);
 
                     var span = document.createElement("span");
@@ -118,7 +118,7 @@ class ProcesswireInfoPanel extends BasePanel {
                     pd.appendChild(document.createTextNode(")"));
                 }
 
-                document.getElementById('pageId').addEventListener('keyup', function() {
+                tracyDoc.getElementById('pageId').addEventListener('keyup', function() {
                     tracyClearGoToPageID("");
                     if(this.value) {
                         tracyClearGoToPageID("spinner");
@@ -132,9 +132,9 @@ class ProcesswireInfoPanel extends BasePanel {
                                     if(xmlhttp.status == 200 && xmlhttp.responseText !== "[]") {
                                         var pageDetails = JSON.parse(xmlhttp.responseText);
                                         tracyRenderPageDetails(pageDetails);
-                                        document.getElementById("idGoToEdit").href = "{$this->wire('config')->urls->admin}page/edit/?id=" + pageDetails.id;
-                                        document.getElementById("idGoToView").href = pageDetails.url;
-                                        document.getElementById("idGoToOpen").href = "{$this->wire('config')->urls->admin}page/?open=" + pageDetails.id;
+                                        tracyDoc.getElementById("idGoToEdit").href = "{$this->wire('config')->urls->admin}page/edit/?id=" + pageDetails.id;
+                                        tracyDoc.getElementById("idGoToView").href = pageDetails.url;
+                                        tracyDoc.getElementById("idGoToOpen").href = "{$this->wire('config')->urls->admin}page/?open=" + pageDetails.id;
                                     }
                                     else {
                                         tracyClearGoToPageID("No match");
@@ -171,11 +171,11 @@ HTML;
                     }
                     return false;
                 }
-                var idLookupForm = document.getElementById('tracyIdLookupForm');
+                var idLookupForm = tracyDoc.getElementById('tracyIdLookupForm');
                 if (idLookupForm) {
                     idLookupForm.addEventListener('submit', function(e) { e.preventDefault(); });
                 }
-                var searchPwForm = document.getElementById('tracySearchPwForm');
+                var searchPwForm = tracyDoc.getElementById('tracySearchPwForm');
                 if (searchPwForm) {
                     searchPwForm.addEventListener('submit', function(e) { e.preventDefault(); searchPw(this); });
                 }
@@ -230,11 +230,12 @@ HTML;
                         return "Press Ctrl-"+actionKey+" to "+action;
                     }
                     document.addEventListener("click",function(e){
-                        var btn=e.target.closest&&e.target.closest(".tracyCopyBtn");
+                        var clicked=(e.composedPath && e.composedPath()[0]) || e.target;
+                        var btn=clicked.closest&&clicked.closest(".tracyCopyBtn");
                         if(!btn) return;
                         var text;
                         var target=btn.getAttribute("data-clipboard-target");
-                        if(target){var el=document.querySelector(target);text=el?(el.value!==undefined?el.value:el.textContent):"";}
+                        if(target){var el=tracyDoc.querySelector(target);text=el?(el.value!==undefined?el.value:el.textContent):"";}
                         else{text=btn.getAttribute("data-clipboard-text")||"";}
                         if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){
                             navigator.clipboard.writeText(text).then(function(){showTooltip(btn,"Copied!");},function(){showTooltip(btn,fallbackMessage("copy"));});
@@ -500,11 +501,12 @@ HTML;
             $out .= <<< HTML
             <script{$nonceAttr}>
                 function loadFAIfNotAlreadyLoaded() {
-                    if(!document.getElementById("fontAwesome")) {
+                    if(!tracyDoc.getElementById("fontAwesome")) {
                         var link = document.createElement("link");
                         link.rel = "stylesheet";
                         link.href = "{$this->wire('config')->urls->root}wire/templates-admin/styles/font-awesome/css/font-awesome.min.css";
                         document.getElementsByTagName("head")[0].appendChild(link);
+                        if(window.Tracy.Debug.shadow) window.Tracy.Debug.shadow.appendChild(link.cloneNode());
                     }
                 }
                 loadFAIfNotAlreadyLoaded();

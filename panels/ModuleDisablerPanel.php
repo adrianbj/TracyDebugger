@@ -42,7 +42,7 @@ class ModuleDisablerPanel extends BasePanel {
             var tracyModulesCookieToken = ' . json_encode((string) $this->wire('session')->tracyActionToken) . ';
             function getSelectedTracyModuleCheckboxes() {
                 var selchbox = [];
-                var inpfields = document.getElementsByName("selectedModules[]");
+                var inpfields = tracyDoc.getElementsByName("selectedModules[]");
                 var nr_inpfields = inpfields.length;
                 for(var i=0; i<nr_inpfields; i++) {
                     if(inpfields[i].checked == true) selchbox.push(inpfields[i].value);
@@ -51,7 +51,7 @@ class ModuleDisablerPanel extends BasePanel {
             }
 
             function disableTracyModules() {
-                var moduleCheckboxes = document.getElementsByName("selectedModules[]");
+                var moduleCheckboxes = tracyDoc.getElementsByName("selectedModules[]");
                 count = 0;
                 for(var i=0; i<moduleCheckboxes.length; i++) {
                     if(moduleCheckboxes[i].checked === true) {
@@ -78,7 +78,7 @@ class ModuleDisablerPanel extends BasePanel {
             }
 
             function toggleAllModules(ele) {
-                var checkboxes = document.getElementsByName("selectedModules[]");
+                var checkboxes = tracyDoc.getElementsByName("selectedModules[]");
                 if(ele.checked) {
                     for(var i = 0; i < checkboxes.length; i++) {
                         if(checkboxes[i].disabled === false) {
@@ -96,11 +96,11 @@ class ModuleDisablerPanel extends BasePanel {
             }
 
             var el;
-            el = document.getElementById("tracyDisableModules");
+            el = tracyDoc.getElementById("tracyDisableModules");
             if(el) el.addEventListener("click", function() { disableTracyModules(); });
-            el = document.getElementById("tracyResetModules");
+            el = tracyDoc.getElementById("tracyResetModules");
             if(el) el.addEventListener("click", function() { resetTracyModules(); });
-            el = document.getElementById("tracyToggleAllModules");
+            el = tracyDoc.getElementById("tracyToggleAllModules");
             if(el) el.addEventListener("change", function() { toggleAllModules(this); });
 
         </script>

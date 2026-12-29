@@ -20,14 +20,14 @@ if(!tracyFileEditorLoader) {
         },
 
         initializeEditor: function() {
-            if(!document.getElementById("tfe_recently_opened")) {
+            if(!tracyDoc.getElementById("tfe_recently_opened")) {
                 // the panel's content isn't in the page until Tracy initializes the panel
                 window.tracyDebuggerOnPanelInit("tracy-debug-panel-ProcessWire-FileEditorPanel", tracyFileEditorLoader.initializeEditor);
             }
             else {
                 // populate recently opened files select, normalizing legacy entries with inconsistent
                 // leading slash / backslashes and de-duplicating across the normalized form
-                var recentlyOpenSelect = document.getElementById("tfe_recently_opened");
+                var recentlyOpenSelect = tracyDoc.getElementById("tfe_recently_opened");
                 var storedFiles = JSON.parse(localStorage.getItem("tracyFileEditorRecentlyOpen"));
                 if(storedFiles) {
                     var seen = {};
@@ -44,7 +44,7 @@ if(!tracyFileEditorLoader) {
                         localStorage.setItem("tracyFileEditorRecentlyOpen", JSON.stringify(deduped));
                     }
                 }
-                var initialFile = document.getElementById('panelTitleFilePath').textContent;
+                var initialFile = tracyDoc.getElementById('panelTitleFilePath').textContent;
                 tracyFileEditorLoader.addRecentlyOpenedFile(initialFile);
             }
         },
@@ -54,7 +54,7 @@ if(!tracyFileEditorLoader) {
             var storedFilesArr = [];
             var storedFiles = JSON.parse(localStorage.getItem("tracyFileEditorRecentlyOpen"));
             if(storedFiles) storedFilesArr = storedFiles;
-            var recentlyOpenSelect = document.getElementById("tfe_recently_opened");
+            var recentlyOpenSelect = tracyDoc.getElementById("tfe_recently_opened");
             var alreadyExists = false;
             for(var i = 0; i < recentlyOpenSelect.length; ++i) {
                 if(tracyFileEditorLoader.normalizePath(recentlyOpenSelect.options[i].value) === fullFilePath) {
@@ -91,7 +91,7 @@ if(!tracyFileEditorLoader) {
 
             if(typeof fileData === 'undefined') return;
 
-            var fileEditorButtons = document.getElementById("fileEditorButtons");
+            var fileEditorButtons = tracyDoc.getElementById("fileEditorButtons");
             var buttons;
 
             if(fileData["writeable"]) {
@@ -123,9 +123,9 @@ if(!tracyFileEditorLoader) {
         populateFileEditor: function(filePath, line) {
             filePath = filePath.replace(/\\/g, "/");
             if(filePath && filePath.charAt(0) !== "/") filePath = "/" + filePath;
-            document.getElementById("fileEditorFilePath").value = filePath;
+            tracyDoc.getElementById("fileEditorFilePath").value = filePath;
             document.cookie = "tracyFileEditorFilePath=" + encodeURIComponent(filePath) + "; path=/; SameSite=Strict";
-            var fePanel = document.getElementById("tracy-debug-panel-ProcessWire-FileEditorPanel");
+            var fePanel = tracyDoc.getElementById("tracy-debug-panel-ProcessWire-FileEditorPanel");
             if(fePanel) {
                 var titleEl = fePanel.querySelector("#panelTitleFilePath");
                 if(titleEl) titleEl.textContent = filePath;
@@ -144,7 +144,7 @@ if(!tracyFileEditorLoader) {
                 xmlhttp.onreadystatechange = function() {
                     if(xmlhttp.readyState !== XMLHttpRequest.DONE) return;
                     if(xmlhttp.status === 0) return;
-                    var fpInput = document.getElementById('fileEditorFilePath');
+                    var fpInput = tracyDoc.getElementById('fileEditorFilePath');
                     if(fpInput && fpInput.value !== filePath) return;
 
                     var fileData = null;
@@ -160,7 +160,7 @@ if(!tracyFileEditorLoader) {
                         tracyFileEditor.tfe.setValue(fileData["contents"]);
                         if(typeof tracyFileEditor !== 'undefined') tracyFileEditor.ignoreChange = false;
                         tracyFileEditor.tfe.gotoLine(line, 0);
-                        var fePanel = document.getElementById("tracy-debug-panel-ProcessWire-FileEditorPanel");
+                        var fePanel = tracyDoc.getElementById("tracy-debug-panel-ProcessWire-FileEditorPanel");
                         if(fePanel) {
                             var titleEl = fePanel.querySelector("#panelTitleFilePath");
                             if(titleEl) titleEl.textContent = filePath;
@@ -207,7 +207,7 @@ if(!tracyFileEditorLoader) {
             if(typeof tracyFileEditor !== 'undefined' && typeof tracyFileEditor.isDirty === 'function' && tracyFileEditor.isDirty()) {
                 if(!confirm('You have unsaved changes in the current file. Discard them and load the new file?')) return;
             }
-            var panelElem = document.getElementById("tracy-debug-panel-ProcessWire-FileEditorPanel");
+            var panelElem = tracyDoc.getElementById("tracy-debug-panel-ProcessWire-FileEditorPanel");
 
             if(!window.Tracy.Debug.panels || !panelElem) {
                 window.requestAnimationFrame(function() { tracyFileEditorLoader.loadFileEditor(filePath, line); });
@@ -229,8 +229,9 @@ if(!tracyFileEditorLoader) {
     (function initTracyFileEditorHandler() {
         function setupTracyFileEditorClickHandler() {
             document.body.addEventListener("click", function(e) {
-                if (e.target) {
-                    let curEl = e.target;
+                const target = tracyTarget(e);
+                if (target) {
+                    let curEl = target;
 
                     while (curEl && curEl.tagName !== "A") {
                         curEl = curEl.parentNode;

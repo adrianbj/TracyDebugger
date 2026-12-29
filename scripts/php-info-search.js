@@ -36,7 +36,7 @@ addFilterBox({
             });
 
             // modify panel markup
-            var $firstSection = document.querySelector("#phpinfoBody .phpinfo-section"),
+            var $firstSection = tracyDoc.querySelector("#phpinfoBody .phpinfo-section"),
                 $tablesToMove = $firstSection.querySelectorAll("table"),
                 $divToRemove = $firstSection.querySelector("div.center"),
                 tableCount = $tablesToMove.length;

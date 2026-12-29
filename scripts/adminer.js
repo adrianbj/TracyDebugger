@@ -1,7 +1,7 @@
 function openAdminer(queryStr) {
     var authQuery = window.AdminerAuthQuery && queryStr.indexOf("username=") === -1 ? window.AdminerAuthQuery + "&" : "";
     var url = window.AdminerRendererUrl + "?" + authQuery + queryStr;
-    if(!window.Tracy.Debug.panels || !document.getElementById("tracy-debug-panel-ProcessWire-AdminerPanel")) {
+    if(!window.Tracy.Debug.panels || !tracyDoc.getElementById("tracy-debug-panel-ProcessWire-AdminerPanel")) {
         window.requestAnimationFrame(function() { openAdminer(queryStr); });
     }
     else {
@@ -9,7 +9,7 @@ function openAdminer(queryStr) {
         if(panel.elem.dataset.tracyContent) {
             panel.init();
         }
-        document.getElementById('adminer-iframe').src = url;
+        tracyDoc.getElementById('adminer-iframe').src = url;
         panel.toFloat();
         panel.focus();
     }
@@ -18,8 +18,9 @@ function openAdminer(queryStr) {
 (function initAdminerHandler() {
     function setupAdminerClickHandler() {
         document.body.addEventListener("click", function(e) {
-            if (e.target) {
-                let curEl = e.target;
+            const target = tracyTarget(e);
+            if (target) {
+                let curEl = target;
                 while (curEl && curEl.tagName !== "A") {
                     curEl = curEl.parentNode;
                 }
