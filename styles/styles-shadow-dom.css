@@ -1,0 +1,46 @@
+/* Only loaded with Tracy 2.13+, after styles.css, which has the CSS for all versions. Tracy 2.13 has the bar in a shadow
+root and its own CSS in cascade layers, where these rules put back what panels had with older versions */
+
+@layer tracy-base {
+    #tracy-debug * {
+        font: inherit;
+    }
+
+    #tracy-debug button {
+        color: inherit;
+    }
+
+    #tracy-debug li {
+        display: block;
+    }
+
+    #tracy-debug pre.tracy-dump {
+        overflow: auto;
+    }
+}
+
+#tracy-debug .tracyDumpsToggler {
+    font: inherit;
+}
+
+/* main.js makes the bar a popover, which browsers give overflow: auto */
+#tracy-debug-bar[popover] {
+    overflow: visible;
+}
+
+/* page styles */
+.tracy-dump-location-container .tracy-dump-location {
+    color: gray;
+    opacity: .5;
+    cursor: pointer;
+}
+
+.tracy-dump-location-container .tracy-dump-location:hover,
+.tracy-dump-location-container .tracy-dump-location:focus {
+    opacity: 1;
+}
+
+.tracy-inner a.tracy-toggle {
+    display: inline;
+}
+/* end page styles */

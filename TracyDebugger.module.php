@@ -1619,6 +1619,9 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
                 Debugger::$customCssFiles = array(
                     $this->wire('config')->paths->TracyDebugger.'styles/styles.css'
                 );
+                if(version_compare(Debugger::VERSION, '2.13', '>=')) {
+                    Debugger::$customCssFiles[] = $this->wire('config')->paths->TracyDebugger.'styles/styles-shadow-dom.css';
+                }
 
                 Debugger::$customJsFiles[] = $this->wire('config')->paths->TracyDebugger.'scripts/main.js';
                 Debugger::$customJsFiles[] = $this->wire('config')->paths->TracyDebugger.'scripts/tinycon.min.js';
@@ -3280,14 +3283,15 @@ class TracyDebugger extends WireData implements Module, ConfigurableModule {
     }
 
     /**
-     * JS for the bar bundle that adds the parts of styles.css between "page styles" markers to the page. They're for
+     * JS for the bar bundle that adds the parts of our CSS files between "page styles" markers to the page. They're for
      * what TracyDebugger puts in the page itself (eg. d() dumps, the button that shows a hidden bar). Before Tracy 2.13
      * all of styles.css is in the page already.
      *
      */
     private function pageStylesJs(): string {
         if(version_compare(Debugger::VERSION, '2.13', '<')) return '';
-        $css = (string) file_get_contents($this->wire('config')->paths->TracyDebugger . 'styles/styles.css');
+        $stylesPath = $this->wire('config')->paths->TracyDebugger . 'styles/';
+        $css = file_get_contents($stylesPath . 'styles.css') . file_get_contents($stylesPath . 'styles-shadow-dom.css');
         preg_match_all('#/\* page styles \*/(.*?)/\* end page styles \*/#s', $css, $matches);
         $css = trim(\Tracy\Helpers::minifyCss(implode("\n", $matches[1])));
         return '(function(){var s = new CSSStyleSheet(); s.replaceSync(' . json_encode($css) . '); document.adoptedStyleSheets = document.adoptedStyleSheets.concat(s);})();' . "\n";

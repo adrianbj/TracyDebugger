@@ -27,35 +27,8 @@ body.tracyHidden:before {
 }
 /* end page styles */
 
-/* main.js makes the bar a popover, which browsers give overflow: auto */
-#tracy-debug-bar[popover] {
-    overflow: visible;
-}
-
-/* Tracy 2.13+ has its CSS in cascade layers, so this has to be in one too or it would override Tracy's fonts. Older
-versions have the bar in the page, so there it's under <body> */
-@layer tracy-base {
-    #tracy-debug * {
-        font: inherit;
-    }
-
-    #tracy-debug button {
-        color: inherit;
-    }
-
-    #tracy-debug li {
-        display: block;
-    }
-
-    #tracy-debug pre.tracy-dump {
-        overflow: auto;
-    }
-}
-
-#tracy-debug .tracyDumpsToggler {
-    font: inherit;
-}
-
+/* Tracy 2.13+ has the bar in a shadow root, with its own CSS in cascade layers that this would override, so it's
+only for older versions, where it matches because the bar is under <body>. See also styles-shadow-dom.css */
 :where(body) #tracy-debug * {
     font: inherit;
 }
@@ -559,16 +532,6 @@ td pre.tracy-dump {
     bottom: 0px !important;
 }
 
-.tracy-dump-location-container .tracy-dump-location {
-    color: gray;
-    opacity: .5;
-    cursor: pointer;
-}
-
-.tracy-dump-location-container .tracy-dump-location:hover,
-.tracy-dump-location-container .tracy-dump-location:focus {
-    opacity: 1;
-}
 /* end page styles */
 
 .tracy-inner td {
@@ -648,6 +611,8 @@ td pre.tracy-dump {
     border-top: 1px dotted #D2D2D2;
 }
 
+/* bluescreens before Tracy 2.13, and panels in any version */
+:where(body) .tracy-section,
 .tracy-panel .tracy-section {
     padding: 10px 0;
 }
@@ -656,10 +621,6 @@ td pre.tracy-dump {
 .tracy-toggle {
     font-size: 13px !important;
     padding-bottom: 2px !important;
-}
-
-.tracy-inner a.tracy-toggle {
-    display: inline;
 }
 /* end page styles */
 
