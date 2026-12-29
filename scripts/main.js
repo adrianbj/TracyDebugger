@@ -293,9 +293,6 @@ if(window.Tracy && Tracy.Debug && Tracy.adoptStyleSheets) {
 
 function tracyResizePanel(panel) {
     panel = tracyDoc.getElementById("tracy-debug-panel-ProcessWire-" + panel);
-    var tracyPanel = window.Tracy.Debug.panels[panel.id];
-    tracyPanel.elem.classList.add('tracy-panel-resized');
-    tracyPanel.elem.dataset.tracyContent = true; // hack to satisy condition in Tracy's restorePosition() method
 
     let vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0)
     let vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0)
@@ -304,10 +301,30 @@ function tracyResizePanel(panel) {
     var maxPanelHeight = (vh - 44) + 'px';
 
     if(panel.style.width == maxPanelWidth && panel.style.height == maxPanelHeight) {
-        tracyPanel.restorePosition();
+        // back to how it was before; if it was already maximized when the page loaded, that's the panel's default size
+        var before = panel.tracyBeforeMaximize || {resized: false, width: '', height: ''};
+        delete panel.tracyBeforeMaximize;
+        panel.classList.toggle('tracy-panel-resized', before.resized);
+        panel.style.width = before.width;
+        panel.style.height = before.height;
+        if(before.left !== undefined) {
+            panel.style.left = before.left;
+            panel.style.top = before.top;
+        }
+        // keeps it inside the window, which may have changed size
+        window.Tracy.Debug.panels[panel.id].reposition();
     }
     else {
-        tracyPanel.savePosition();
+        // a panel that hasn't been resized gets its size from CSS that the tracy-panel-resized class turns off, so
+        // remember that it has no size of its own rather than measuring it
+        panel.tracyBeforeMaximize = {
+            resized: panel.classList.contains('tracy-panel-resized'),
+            width: panel.style.width,
+            height: panel.style.height,
+            left: panel.style.left,
+            top: panel.style.top
+        };
+        panel.classList.add('tracy-panel-resized');
         panel.style.left = '0px';
         panel.style.width = maxPanelWidth;
         panel.style.top = '0px';
