@@ -480,6 +480,7 @@ class FileEditorPanel extends BasePanel {
             });
 
             tracyFileEditorLoader.generateButtons($tracyFileEditorFileData);
+            init_php_file_tree();
             tracyJSLoader.load("$filterboxUrl", function() {
                 tracyJSLoader.load("$fileEditorSearchUrl");
             });
